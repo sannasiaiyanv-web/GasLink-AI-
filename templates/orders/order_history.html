@@ -1,0 +1,195 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="history-page">
+
+    <div class="history-hero">
+        <div>
+            <span class="hero-pill light-pill">Order History</span>
+            <h1>Your LPG Order Records</h1>
+            <p>
+                View all your previous LPG cylinder orders, delivery status, payment details,
+                total amount, and order details in one organized page.
+            </p>
+        </div>
+
+        <a href="{% url 'product_list' %}" class="btn btn-secondary">Order Again</a>
+    </div>
+
+    {% if orders %}
+
+        <div class="history-summary-grid">
+            <div class="history-summary-card">
+                <span>Total Records</span>
+                <strong>{{ orders|length }}</strong>
+                <p>Orders available in your history.</p>
+            </div>
+
+            <div class="history-summary-card">
+                <span>Order Access</span>
+                <strong>24/7</strong>
+                <p>View your order records anytime.</p>
+            </div>
+
+            <div class="history-summary-card">
+                <span>Status Review</span>
+                <strong>Live</strong>
+                <p>Check the latest delivery progress.</p>
+            </div>
+        </div>
+
+        <div class="history-list">
+
+            {% for order in orders %}
+                <div class="history-card">
+
+                    <div class="history-card-top">
+                        <div>
+                            <span class="history-label">Order ID</span>
+                            <h2>#{{ order.id }}</h2>
+                        </div>
+
+                        <div class="history-status-pill">
+                            {{ order.get_current_status_display }}
+                        </div>
+                    </div>
+
+                    <div class="history-info-grid">
+                        <div>
+                            <span>Date</span>
+                            <strong>{{ order.order_date|date:"M d, Y, h:i A" }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Total Amount</span>
+                            <strong>RM {{ order.total_amount }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Delivery Status</span>
+                            <strong>{{ order.get_current_status_display }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Payment Method</span>
+                            <strong>{{ order.get_payment_method_display }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Payment Status</span>
+                            <strong>{{ order.get_payment_status_display }}</strong>
+                        </div>
+                    </div>
+
+                    {% if order.payment_method == "ONLINE_BANKING" and order.payment_status == "PENDING" and order.current_status == "RECEIVED" %}
+
+                        <div style="
+                            margin-top: 20px;
+                            margin-bottom: 20px;
+                            padding: 18px;
+                            border-radius: 15px;
+                            background: rgba(255, 193, 7, 0.08);
+                            border: 1px solid rgba(255, 193, 7, 0.35);
+                        ">
+                            <strong style="color: #d6a400;">
+                                Payment Required
+                            </strong>
+
+                            <p style="margin: 8px 0 0;">
+                                Your online payment is still pending.
+                                Please complete your payment so that
+                                your LPG order can be processed.
+                            </p>
+                        </div>
+
+                    {% endif %}
+
+                    <div class="history-products-box">
+                        <span>Products Ordered</span>
+
+                        {% for item in order.orderitem_set.all %}
+                            <div class="history-product-row">
+                                <strong>{{ item.product.cylinder_type }}</strong>
+                                <p>
+                                    Quantity: {{ item.quantity }} |
+                                    Subtotal: RM {{ item.subtotal }}
+                                </p>
+                            </div>
+                        {% empty %}
+                            <p class="history-muted">
+                                No product item found for this order.
+                            </p>
+                        {% endfor %}
+                    </div>
+
+                    <div class="history-address-box">
+                        <span>Delivery Address</span>
+                        <p>
+                            {{ order.delivery_address|default:"No delivery address provided" }}
+                        </p>
+                    </div>
+
+                    <div class="history-card-actions">
+
+                        <a href="{% url 'order_tracking' %}"
+                           class="btn outline-btn">
+                            Track Order
+                        </a>
+
+                        {% if order.payment_method == "ONLINE_BANKING" and order.payment_status == "PENDING" and order.current_status == "RECEIVED" %}
+
+                            <form method="POST"
+                                  action="{% url 'payments:initiate_payment' order.id %}"
+                                  style="display: inline-flex; margin: 0;">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-secondary"
+                                        style="
+                                            background: #15803d;
+                                            color: #ffffff;
+                                            border: 1px solid #15803d;
+                                            cursor: pointer;
+                                        ">
+                                    Pay Now - RM {{ order.total_amount|floatformat:2 }}
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <a href="{% url 'product_list' %}"
+                               class="btn btn-secondary">
+                                Order Again
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-product-card">
+            <h2>No Order History Found</h2>
+            <p>You have not placed any LPG order yet.</p>
+
+            <a href="{% url 'product_list' %}"
+               class="btn btn-secondary">
+                Browse LPG Products
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

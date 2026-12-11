@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="product-page-wrapper">
+
+    <div class="product-hero">
+        <span class="hero-pill light-pill">LPG Products</span>
+
+        <h1>Choose Your LPG Cylinder</h1>
+
+        <p>
+            Browse available LPG cylinders, check stock availability, and place your order online.
+        </p>
+    </div>
+
+    <div class="product-grid-modern">
+
+        {% for product in products %}
+            <div class="product-card-modern">
+
+                <div class="product-image-box">
+                    {% if "12" in product.cylinder_type %}
+                        <img src="{% static 'images/lpg-12kg.png' %}" alt="12kg LPG Cylinder" class="product-cylinder-img">
+                    {% elif "14" in product.cylinder_type %}
+                        <img src="{% static 'images/lpg-14kg.png' %}" alt="14kg LPG Cylinder" class="product-cylinder-img">
+                    {% elif "50" in product.cylinder_type %}
+                        <img src="{% static 'images/lpg-50kg.png' %}" alt="50kg LPG Cylinder" class="product-cylinder-img">
+                    {% else %}
+                        <img src="{% static 'images/home-lpg.png' %}" alt="LPG Cylinder" class="product-cylinder-img">
+                    {% endif %}
+                </div>
+
+                <div class="product-card-content">
+                    <h2>{{ product.cylinder_type }}</h2>
+
+                    <p>
+                        Premium LPG cylinder available for online ordering and delivery.
+                    </p>
+
+                    <div class="product-data-row">
+                        <div>
+                            <span>Price</span>
+                            <strong>RM {{ product.price }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Stock</span>
+                            <strong>{{ product.stock_quantity }}</strong>
+                        </div>
+                    </div>
+
+                    {% if product.availability and product.stock_quantity > 0 %}
+                        <span class="stock-badge available">Available</span>
+
+                        {% if user.is_authenticated %}
+                            <a class="btn product-btn" href="{% url 'place_order' product.id %}">
+                                Order Now
+                            </a>
+                        {% else %}
+                            <a class="btn product-btn" href="{% url 'login' %}">
+                                Login to Order
+                            </a>
+                        {% endif %}
+
+                    {% else %}
+                        <span class="stock-badge unavailable">Out of Stock</span>
+                        <button class="btn product-btn" disabled>Unavailable</button>
+                    {% endif %}
+                </div>
+
+            </div>
+        {% empty %}
+            <div class="empty-product-card">
+                <h2>No LPG Products Available</h2>
+                <p>Please add LPG products from Django Admin.</p>
+                <a class="btn btn-secondary" href="{% url 'home' %}">Back to Home</a>
+            </div>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,528 @@
+
+<style>
+    .gl-consumption {
+        margin: 25px 0;
+        padding: 30px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #21142f, #392741);
+        border: 1px solid rgba(246, 198, 75, .25);
+        color: #fff;
+    }
+
+    .gl-consumption h2,
+    .gl-consumption h3 {
+        color: #f6c64b;
+    }
+
+    .gl-consumption p,
+    .gl-consumption small {
+        color: #d8c9e3;
+    }
+
+    .gl-consumption-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin-top: 25px;
+    }
+
+    .gl-consumption-card {
+        padding: 24px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, .045);
+        border: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    .gl-refill-ring {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        margin: 25px auto;
+        display: grid;
+        place-items: center;
+        background: conic-gradient(
+            #f6c64b var(--progress),
+            #51395d 0
+        );
+    }
+
+    .gl-refill-ring-inner {
+        width: 155px;
+        height: 155px;
+        border-radius: 50%;
+        background: #2d1e3b;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .gl-refill-ring-inner strong {
+        color: #f6c64b;
+        font-size: 38px;
+        line-height: 1.2;
+    }
+
+    .gl-refill-ring-inner span {
+        color: #e0d0e9;
+        font-size: 13px;
+    }
+
+    .gl-metric-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 13px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    .gl-metric-row strong {
+        color: #f6c64b;
+        text-align: right;
+    }
+
+    .gl-history-row {
+        margin: 20px 0;
+    }
+
+    .gl-history-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 14px;
+        margin-bottom: 9px;
+    }
+
+    .gl-history-track {
+        height: 10px;
+        background: #51395d;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .gl-history-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #d99e26, #f6c64b);
+        border-radius: 20px;
+        transition: width .5s ease;
+    }
+
+    .gl-reminder-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 20px 0;
+    }
+
+    .gl-reminder-date {
+        padding: 18px 10px;
+        border-radius: 15px;
+        border: 1px solid rgba(246, 198, 75, .25);
+        background: rgba(246, 198, 75, .07);
+        text-align: center;
+    }
+
+    .gl-reminder-date strong {
+        display: block;
+        color: #f6c64b;
+        font-size: 20px;
+        margin-top: 10px;
+    }
+
+    .gl-reorder-product {
+        padding: 20px;
+        background: rgba(255, 255, 255, .05);
+        border-radius: 15px;
+        margin: 15px 0;
+    }
+
+    .gl-reorder-price {
+        font-size: 27px;
+        font-weight: 800;
+        color: #f6c64b;
+        margin: 12px 0;
+    }
+
+    .gl-available {
+        color: #86efac !important;
+        font-weight: 600;
+    }
+
+    .gl-unavailable {
+        color: #fca5a5 !important;
+        font-weight: 600;
+    }
+
+    .gl-intelligence-note {
+        margin-top: 24px;
+        padding: 18px;
+        border-radius: 14px;
+        border-left: 4px solid #f6c64b;
+        background: rgba(246, 198, 75, .07);
+    }
+
+    .gl-intelligence-note strong {
+        color: #f6c64b;
+    }
+
+    @media (max-width: 800px) {
+        .gl-consumption-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .gl-reminder-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .gl-consumption {
+            padding: 18px;
+        }
+    }
+</style>
+
+<section class="gl-consumption">
+
+    <span class="hero-pill light-pill">
+        Predictive Intelligence
+    </span>
+
+    <h2>AI LPG Consumption Dashboard</h2>
+
+    <p>
+        Understand your LPG ordering patterns, anticipate
+        your next refill and avoid unexpected shortages.
+    </p>
+
+    <div class="gl-consumption-grid">
+
+        <!-- SMART REFILL FORECAST -->
+
+        <div class="gl-consumption-card">
+
+            <h3>Smart Refill Forecast</h3>
+
+            {% if consumption.has_prediction %}
+
+                <div class="gl-refill-ring"
+                     style="--progress: {{ consumption.progress }}%;">
+
+                    <div class="gl-refill-ring-inner">
+
+                        {% if consumption.remaining < 0 %}
+                            <strong>Due</strong>
+                            <span>Estimated date passed</span>
+
+                        {% elif consumption.remaining == 0 %}
+                            <strong>Today</strong>
+                            <span>Estimated refill date</span>
+
+                        {% else %}
+                            <strong>{{ consumption.remaining }}</strong>
+                            <span>Days remaining</span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="gl-metric-row">
+                    <span>Predicted Refill</span>
+                    <strong>
+                        {{ consumption.predicted_date|date:"d M Y" }}
+                    </strong>
+                </div>
+
+                <div class="gl-metric-row">
+                    <span>Typical Reorder Interval</span>
+                    <strong>
+                        {{ consumption.interval }} days
+                    </strong>
+                </div>
+
+                <div class="gl-metric-row">
+                    <span>Refill Cycle Elapsed</span>
+                    <strong>
+                        {{ consumption.progress }}%
+                    </strong>
+                </div>
+
+            {% else %}
+
+                <p>
+                    Complete at least two distinct dated
+                    delivered orders to generate your
+                    personalized refill prediction.
+                </p>
+
+            {% endif %}
+
+            <div class="gl-metric-row">
+                <span>Total Cylinders Delivered</span>
+                <strong>
+                    {{ consumption.total_cylinders }}
+                </strong>
+            </div>
+
+            <p>
+                <small>
+                    Estimated reorder-cycle timing, not
+                    an actual LPG gas-level measurement.
+                </small>
+            </p>
+
+        </div>
+
+
+        <!-- HISTORICAL ORDERING TRENDS -->
+
+        <div class="gl-consumption-card">
+
+            <h3>Historical Ordering Trends</h3>
+
+            <p>
+                Days between recent delivered orders,
+                calculated using their order dates.
+            </p>
+
+            {% for row in consumption.history %}
+
+                <div class="gl-history-row">
+
+                    <div class="gl-history-label">
+
+                        <span>
+                            {{ row.date|date:"d M Y" }}
+                        </span>
+
+                        <strong>{{ row.days }} days</strong>
+
+                    </div>
+
+                    <div class="gl-history-track">
+
+                        <div class="gl-history-fill"
+                             style="width: {{ row.width }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <p>
+                    More delivered-order history is required
+                    to display your ordering trends.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- AUTOMATIC REFILL REMINDERS -->
+
+        <div class="gl-consumption-card">
+
+            <h3>Automatic Refill Reminders</h3>
+
+            <p>
+                Receive email and in-app reminders
+                before your estimated refill date.
+            </p>
+
+            {% if consumption.has_prediction %}
+
+                <div class="gl-reminder-grid">
+
+                    {% for reminder in consumption.reminder_dates %}
+
+                        <div class="gl-reminder-date">
+
+                            <small>
+                                {{ reminder.days }} day(s) before
+                            </small>
+
+                            <strong>
+                                {{ reminder.date|date:"d M" }}
+                            </strong>
+
+                            {% if reminder.days == 1 %}
+                                <small>Final reminder</small>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <p>
+                    <small>
+                        Reminder checks are scheduled daily
+                        at 9:00 AM Malaysia time while the
+                        notification scheduler is running.
+                    </small>
+                </p>
+
+                {% if active_orders %}
+
+                    <p>
+                        You have an active order.
+                        Automatic refill reminders are
+                        temporarily skipped.
+                    </p>
+
+                {% endif %}
+
+            {% else %}
+
+                <p>No refill reminder schedule available yet.</p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- PERSONALIZED SMART REORDER -->
+
+        <div class="gl-consumption-card">
+
+            <h3>Personalized LPG Recommendation</h3>
+
+            <p>
+                Recommended products based on your
+                latest delivered LPG order.
+            </p>
+
+            {% for item in consumption.recommended_items %}
+
+                <div class="gl-reorder-product">
+
+                    <span class="hero-pill light-pill">
+                        Recommended For You
+                    </span>
+
+                    <h3>{{ item.product.cylinder_type }}</h3>
+
+                    <p>
+                        Recommended quantity:
+                        {{ item.quantity }}
+                    </p>
+
+                    <div class="gl-reorder-price">
+                        RM {{ item.total|floatformat:2 }}
+                    </div>
+
+                    {% if item.available %}
+
+                        <p class="gl-available">
+                            Available for ordering
+                        </p>
+
+                        <a href="{% url 'place_order' item.product.id %}?reorder=1"
+class="btn btn-secondary">
+
+    ⚡ Smart Reorder
+
+</a>
+
+<p>
+    <small>
+        Automatically fills your previous order
+        quantity and saved delivery address.
+    </small>
+</p>
+
+                    {% else %}
+
+                        <p class="gl-unavailable">
+                            Recommended quantity currently unavailable.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+
+                <p>
+                    Your personalized recommendations
+                    will appear after your first delivered order.
+                </p>
+
+                <a href="{% url 'product_list' %}"
+                   class="btn btn-secondary">
+
+                    Browse LPG Products
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- AI INSIGHT -->
+
+    <div class="gl-intelligence-note">
+
+        <strong>GasLink AI Smart Insight</strong>
+
+        {% if consumption.has_prediction %}
+
+            {% if active_orders %}
+
+                <p>
+                    You already have an LPG order in progress.
+                    Track your existing delivery before
+                    placing another order.
+                </p>
+
+            {% elif consumption.remaining <= 0 %}
+
+                <p>
+                    Your estimated refill date is due or has passed.
+                    Check your remaining LPG and consider
+                    placing your next order if needed.
+                </p>
+
+            {% elif consumption.remaining <= 7 %}
+
+                <p>
+                    Your estimated refill date is approaching.
+                    Plan your next LPG delivery in advance
+                    to reduce unexpected interruptions.
+                </p>
+
+            {% else %}
+
+                <p>
+                    Your estimated refill date is still
+                    {{ consumption.remaining }} days away.
+                    Continue monitoring your actual LPG supply.
+                </p>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>
+                GasLink AI will generate personalized
+                refill recommendations as your
+                delivered-order history grows.
+            </p>
+
+        {% endif %}
+
+        <small>
+            Predictions are based on historical ordering
+            behaviour and do not replace physical
+            LPG-level monitoring.
+        </small>
+
+    </div>
+
+</section>

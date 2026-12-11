@@ -1,0 +1,404 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% load l10n %}
+
+{% block content %}
+
+<section class="order-page-wrapper">
+
+    <div class="order-layout">
+
+        <!-- PRODUCT PREVIEW -->
+        <div class="order-product-preview">
+
+            <span class="hero-pill light-pill">
+                Confirm LPG Order
+            </span>
+
+            <h1>{{ product.cylinder_type }}</h1>
+
+            <p>
+                Review your selected LPG cylinder details
+                before confirming your order.
+            </p>
+
+            <div class="order-product-image-box">
+
+                {% if "12" in product.cylinder_type %}
+                    <img src="{% static 'images/lpg-12kg.png' %}" alt="12kg LPG Cylinder">
+
+                {% elif "14" in product.cylinder_type %}
+                    <img src="{% static 'images/lpg-14kg.png' %}" alt="14kg LPG Cylinder">
+
+                {% elif "50" in product.cylinder_type %}
+                    <img src="{% static 'images/lpg-50kg.png' %}" alt="50kg LPG Cylinder">
+
+                {% else %}
+                    <img src="{% static 'images/home-lpg.png' %}" alt="LPG Cylinder">
+
+                {% endif %}
+
+            </div>
+
+            <div class="order-info-grid">
+
+                <div>
+                    <span>Price</span>
+                    <strong>RM {{ product.price }}</strong>
+                </div>
+
+                <div>
+                    <span>Available Stock</span>
+                    <strong>{{ product.stock_quantity }}</strong>
+                </div>
+
+                <div>
+                    <span>Status</span>
+
+                    {% if product.availability and product.stock_quantity > 0 %}
+                        <strong class="green-text">Available</strong>
+                    {% else %}
+                        <strong class="red-text">Out of Stock</strong>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ORDER FORM -->
+        <div class="order-form-panel">
+
+            <div class="order-form-card">
+
+                
+{% if smart_reorder %}
+
+    <h2>Intelligent Smart Reorder</h2>
+
+    <p class="auth-subtitle">
+        Your personalized LPG order is ready for review.
+    </p>
+
+    <div style="
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 16px;
+        background: rgba(246,198,75,.08);
+        border: 1px solid rgba(246,198,75,.35);
+        border-left: 4px solid #f6c64b;
+    ">
+
+        <strong style="color: #f6c64b;">
+            ⚡ GasLink AI Smart Reorder
+        </strong>
+
+        <p style="margin-top: 12px;">
+            {{ reorder_message }}
+        </p>
+
+        {% if saved_address %}
+            <p style="color: #86efac;">
+                ✓ Saved delivery address loaded
+            </p>
+        {% else %}
+            <p style="color: #f6c64b;">
+                Please enter your delivery address.
+            </p>
+        {% endif %}
+
+        <p style="color: #86efac;">
+            ✓ Current product price loaded
+        </p>
+
+        <small>
+            Review your quantity, delivery address and
+            payment method before confirming.
+            No order or payment has been created yet.
+        </small>
+
+    </div>
+
+{% else %}
+
+    <h2>Place Your Order</h2>
+
+    <p class="auth-subtitle">
+        Fill in the order details below to continue.
+    </p>
+
+{% endif %}
+
+
+                <form method="post" class="order-form">
+
+                    {% csrf_token %}
+
+
+                    <!-- QUANTITY -->
+                    <div class="order-field">
+
+                        <label for="quantity">Quantity</label>
+
+                        <div class="quantity-control">
+
+                            <button
+                                type="button"
+                                class="qty-btn"
+                                onclick="decreaseQty()"
+                                {% if product.stock_quantity <= 0 %}disabled{% endif %}
+                            >
+                                −
+                            </button>
+
+                            <input
+                                type="number"
+                                id="quantity"
+                                name="quantity"
+                                value="{{ initial_quantity }}".
+                                min="1"
+                                max="{{ product.stock_quantity }}"
+                                required
+                                {% if product.stock_quantity <= 0 %}disabled{% endif %}
+                            >
+
+                            <button
+                                type="button"
+                                class="qty-btn"
+                                onclick="increaseQty()"
+                                {% if product.stock_quantity <= 0 %}disabled{% endif %}
+                            >
+                                +
+                            </button>
+
+                        </div>
+
+                        <small class="field-help">
+                            Available stock: {{ product.stock_quantity }}
+                        </small>
+
+                    </div>
+
+
+                    <!-- DELIVERY ADDRESS -->
+                    <div class="order-field">
+
+                        <label for="delivery_address">
+                            Delivery Address
+                        </label>
+
+                        <textarea
+                            id="delivery_address"
+                            name="delivery_address"
+                            rows="4"
+                            placeholder="Enter your delivery address"
+                            required
+                        >{{ saved_address }}</textarea>
+
+                        <small class="field-help">
+                            This address is auto-filled from your saved
+                            profile address. You can edit it for this order.
+                        </small>
+
+                    </div>
+
+
+                    <!-- PAYMENT METHOD -->
+                    <div class="order-field">
+
+                        <label for="payment_method">
+                            Payment Method
+                        </label>
+
+                        <select
+                            id="payment_method"
+                            name="payment_method"
+                            required
+                        >
+
+                            <option value="COD">
+                                Cash on Delivery
+                            </option>
+
+                            <option value="ONLINE_BANKING">
+                                Online Payment - Billplz (Sandbox)
+                            </option>
+
+                        </select>
+
+
+                        <!-- PAYMENT INFORMATION -->
+                        <div class="payment-note-box">
+
+                            <strong>
+                                🔒 Secure Payment Information
+                            </strong>
+
+                            <p>
+                                Cash on Delivery allows you to pay
+                                when your LPG cylinder arrives.
+                            </p>
+
+                            <p>
+                                Pay securely using Billplz. Sandbox testing only. No real money is charged.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ESTIMATED TOTAL -->
+                    <div class="order-total-box">
+
+                        <span>Estimated Total</span>
+
+                        <strong>
+                            RM <span id="totalAmount">
+    {{ initial_total|floatformat:2 }}
+</span>
+                        </strong>
+
+                    </div>
+
+
+                    <!-- ADD TO CART -->
+                    <button
+                        type="submit"
+                        name="action"
+                        value="cart"
+                        class="btn outline-btn order-cart-btn"
+                        formnovalidate
+                        {% if not product.availability or product.stock_quantity <= 0 %}disabled{% endif %}
+                    >
+
+                        <span class="cart-btn-icon">🛒</span>
+
+                        Add to Cart
+
+                    </button>
+
+
+{% if smart_reorder %}
+    Confirm Smart Reorder
+{% else %}
+    Confirm Order
+{% endif %}                    <button
+                        type="submit"
+                        name="action"
+                        value="order"
+                        class="btn order-submit-btn"
+                        {% if not product.availability or product.stock_quantity <= 0 %}disabled{% endif %}
+                    >
+
+                        Confirm Order
+
+                    </button>
+
+
+                    <!-- BACK TO PRODUCTS -->
+                    <a
+                        href="{% url 'product_list' %}"
+                        class="btn outline-btn order-back-btn"
+                    >
+
+                        Back to Products
+
+                    </a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- QUANTITY AND PRICE CALCULATION -->
+<script>
+
+    const price = parseFloat("{{ product.price|unlocalize|escapejs }}");
+
+    const maxStock = parseInt(
+        "{{ product.stock_quantity|unlocalize|escapejs }}",
+        10
+    );
+
+    function updateTotal() {
+
+        const qtyInput = document.getElementById("quantity");
+
+        const totalAmount = document.getElementById("totalAmount");
+
+        if (!qtyInput || !totalAmount) {
+            return;
+        }
+
+        if (maxStock <= 0) {
+            qtyInput.value = 0;
+            totalAmount.innerText = "0.00";
+            return;
+        }
+
+        let qty = parseInt(qtyInput.value, 10);
+
+        if (isNaN(qty) || qty < 1) {
+            qty = 1;
+        }
+
+        if (qty > maxStock) {
+            qty = maxStock;
+        }
+
+        qtyInput.value = qty;
+
+        totalAmount.innerText = (price * qty).toFixed(2);
+
+    }
+
+
+    function increaseQty() {
+
+        const qtyInput = document.getElementById("quantity");
+
+        let qty = parseInt(qtyInput.value, 10) || 1;
+
+        if (qty < maxStock) {
+            qtyInput.value = qty + 1;
+        }
+
+        updateTotal();
+
+    }
+
+
+    function decreaseQty() {
+
+        const qtyInput = document.getElementById("quantity");
+
+        let qty = parseInt(qtyInput.value, 10) || 1;
+
+        if (qty > 1) {
+            qtyInput.value = qty - 1;
+        }
+
+        updateTotal();
+
+    }
+
+
+    document
+        .getElementById("quantity")
+        .addEventListener("input", updateTotal);
+
+    updateTotal();
+
+</script>
+
+{% endblock %}

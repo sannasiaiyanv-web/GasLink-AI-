@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Sales and Demand Reports</h1>
+
+<div class="grid">
+    <div class="card">
+        <h3>Total Sales</h3>
+        <h2>RM {{ total_sales }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Orders</h3>
+        <h2>{{ total_orders }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Delivered Orders</h3>
+        <h2>{{ delivered_orders }}</h2>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h2>Demand by Product</h2>
+        <canvas id="demandChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>Sales by Product</h2>
+        <canvas id="salesChart"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Orders by Status</h2>
+    <canvas id="statusChart"></canvas>
+</div>
+
+<script>
+const demandLabels = {{ demand_labels|safe }};
+const demandValues = {{ demand_values|safe }};
+
+const salesLabels = {{ sales_labels|safe }};
+const salesValues = {{ sales_values|safe }};
+
+const statusLabels = {{ status_labels|safe }};
+const statusValues = {{ status_values|safe }};
+
+new Chart(document.getElementById('demandChart'), {
+    type: 'bar',
+    data: {
+        labels: demandLabels,
+        datasets: [{
+            label: 'Total Quantity Ordered',
+            data: demandValues,
+            backgroundColor: '#7b1e3a'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById('salesChart'), {
+    type: 'bar',
+    data: {
+        labels: salesLabels,
+        datasets: [{
+            label: 'Sales Amount RM',
+            data: salesValues,
+            backgroundColor: '#f5c542'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById('statusChart'), {
+    type: 'pie',
+    data: {
+        labels: statusLabels,
+        datasets: [{
+            label: 'Orders',
+            data: statusValues,
+            backgroundColor: [
+                '#7b1e3a',
+                '#f5c542',
+                '#5f162d',
+                '#e3b52f',
+                '#3b1f00'
+            ]
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+</script>
+{% endblock %}

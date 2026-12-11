@@ -1,0 +1,266 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+
+<style>
+    .gaslink-chat {
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - 30px);
+        min-height: 300px;
+        background: #21162e;
+        color: #ffffff;
+        border-radius: 14px;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+    }
+
+    .gaslink-chat-messages {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 16px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .gaslink-message {
+        max-width: 90%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        font-size: 13px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .gaslink-message.agent {
+        align-self: flex-start;
+        background: #39264c;
+        border: 1px solid #604878;
+        border-bottom-left-radius: 4px;
+    }
+
+    .gaslink-message.customer {
+        align-self: flex-end;
+        background: #765096;
+        border-bottom-right-radius: 4px;
+    }
+
+    .gaslink-chat-error {
+        color: #ffb3b3;
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .gaslink-chat-form {
+        display: flex;
+        gap: 8px;
+        padding: 12px;
+        background: #291b38;
+        border-top: 1px solid #5e4772;
+    }
+
+    .gaslink-chat-input {
+        flex: 1;
+        min-width: 0;
+        background: #382648;
+        color: #ffffff;
+        border: 1px solid #756187;
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .gaslink-chat-input:focus {
+        border-color: #e8b75c;
+    }
+
+    .gaslink-chat-send {
+        background: #e8b75c;
+        color: #24142f;
+        border: none;
+        border-radius: 10px;
+        padding: 0 15px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .gaslink-chat-clear-form {
+        padding: 0 12px 10px;
+        background: #291b38;
+        text-align: right;
+    }
+
+    .gaslink-chat-clear {
+        border: none;
+        background: transparent;
+        color: #cbb7db;
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+/* ============================================
+   GASLINK AI CHATBOT TYPOGRAPHY REFINEMENT
+============================================ */
+
+/* Consistent font family throughout the chatbot */
+.gaslink-chat,
+.chat-container {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Consistent AI and customer message bubbles */
+.gaslink-message,
+.message {
+    font-size: 14px !important;
+    line-height: 1.65 !important;
+    font-weight: 400;
+    letter-spacing: 0.1px;
+    text-align: left;
+    padding: 13px 15px;
+    border-radius: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 92%;
+}
+
+/* AI response appearance */
+.gaslink-message.agent,
+.message.agent {
+    background: #39264c;
+    color: #f7f1fa;
+    border: 1px solid #604878;
+}
+
+/* Customer message appearance */
+.gaslink-message.customer,
+.message.customer {
+    background: #765096;
+    color: #ffffff;
+}
+
+/* Improved spacing between messages */
+.gaslink-chat-messages,
+.chat-messages {
+    gap: 14px;
+    padding: 14px 12px;
+}
+
+/* Consistent input field text */
+.gaslink-chat-input,
+.chat-input {
+    font-family: inherit;
+    font-size: 14px !important;
+    line-height: 1.4;
+    min-height: 44px;
+}
+
+/* Send button */
+.gaslink-chat-send,
+.send-button,
+.chat-send {
+    font-family: inherit;
+    font-size: 14px !important;
+    font-weight: 700;
+    min-height: 44px;
+}
+
+/* Clear conversation */
+.gaslink-chat-clear,
+.clear-button,
+.chat-clear button {
+    font-family: inherit;
+    font-size: 12px !important;
+}
+
+/* Chatbot introduction */
+.chat-intro strong {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.chat-intro p {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+</style>
+
+<div class="gaslink-chat">
+
+    <div class="gaslink-chat-messages" id="gaslinkChatMessages">
+
+        {% for chat in chat_history %}
+
+            <div class="gaslink-message {{ chat.sender }}">
+                {{ chat.message }}
+            </div>
+
+        {% empty %}
+
+            <div class="gaslink-message agent">
+                Hello! I'm GasLink Assistant.
+                How can I help you with your LPG refill today?
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% if chat_error %}
+        <div class="gaslink-chat-error">
+            {{ chat_error }}
+        </div>
+    {% endif %}
+
+    <form method="post" class="gaslink-chat-form">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="message"
+            class="gaslink-chat-input"
+            placeholder="Ask me anything about LPG..."
+            maxlength="500"
+            autocomplete="off"
+            aria-label="Chat message"
+            required
+        >
+
+        <button type="submit" class="gaslink-chat-send">
+            Send
+        </button>
+    </form>
+
+    <form method="post" class="gaslink-chat-clear-form">
+        {% csrf_token %}
+
+        <input type="hidden" name="action" value="clear">
+
+        <button type="submit" class="gaslink-chat-clear">
+            Clear conversation
+        </button>
+    </form>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const messages = document.getElementById(
+            "gaslinkChatMessages"
+        );
+
+        if (messages) {
+            messages.scrollTop = messages.scrollHeight;
+        }
+    });
+</script>
+
+{% endblock %}

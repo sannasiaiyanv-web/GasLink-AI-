@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications | GasLink AI</title>
+  <style>
+    :root {color-scheme:dark; --bg:#170e22; --panel:#281934; --panel2:#392544;
+      --gold:#f6c85f; --text:#f7f0ff; --muted:#c9b8d3; --line:#60446a;}
+    * {box-sizing:border-box}
+    body {margin:0; min-height:100vh; font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:radial-gradient(ellipse at top left,#52243d 0%,#24132e 43%,var(--bg) 100%); color:var(--text)}
+    a {color:inherit; text-decoration:none}
+    button {font:inherit; cursor:pointer}
+    .container {max-width:960px;margin:0 auto;padding:36px 20px 80px}
+    .top {display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+    .brand {display:flex;align-items:center;gap:12px;color:var(--gold);font-size:23px;font-weight:800}
+    .brand-icon {width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:15px}
+    .back {background:#53315f;border:1px solid #805882;padding:10px 16px;border-radius:13px;font-weight:700}
+    .back:hover {background:#6c4475}
+    .intro {margin:34px 0 22px}
+    h1 {margin:0;font-size:clamp(26px,4vw,37px);line-height:1.2}
+    p.lead {margin:10px 0;color:var(--muted)}
+    .count {display:inline-flex;align-items:center;background:var(--gold);color:#281831;
+      border-radius:30px;padding:4px 12px;font-weight:800;font-size:13px;margin-left:8px;vertical-align:middle}
+    .toolbar {display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;
+      margin-bottom:17px}
+    .filters,.actions {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .tab {padding:9px 17px;border-radius:14px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+    .tab.active {background:var(--gold);color:#21142c;border-color:var(--gold);font-weight:800}
+    .action {background:#4c3158;color:var(--text);border:1px solid #75567e;border-radius:13px;
+      padding:10px 13px;font-weight:650}
+    .action:hover {background:#61416a}
+    .danger {background:transparent;border-color:#916173;color:#e8b8c7}
+    .list {display:grid;gap:12px}
+    .item {background:rgba(47,30,61,.94);border:1px solid #593f68;border-radius:18px;
+      padding:20px;display:flex;gap:16px;align-items:flex-start}
+    .item.unread {border-color:#e9b84a;background:#382442;box-shadow:inset 4px 0 0 var(--gold)}
+    .symbol {width:42px;height:42px;flex:none;border:1px solid #745183;border-radius:14px;
+      background:#4c3158;display:grid;place-items:center;font-size:21px}
+    .content {flex:1;min-width:0}
+    .item-title {margin:0;font-weight:800;font-size:17px}
+    .item-message {margin:6px 0 12px;color:#e4d7ec;overflow-wrap:anywhere}
+    .meta {color:var(--muted);font-size:13px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+    .pill {display:inline-block;padding:3px 9px;border:1px solid #80618b;border-radius:99px}
+    .dot {width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
+    .item-action {border:1px solid #856a8e;color:var(--text);background:transparent;
+      border-radius:12px;padding:8px 12px;white-space:nowrap}
+    .item-action:hover {background:#61416a}
+    .empty {text-align:center;background:rgba(49,30,61,.85);border:1px dashed #89699a;border-radius:20px;
+      padding:60px 20px;color:var(--muted)}
+    .empty-icon {font-size:36px;margin-bottom:10px}
+    .notice {display:none;background:#42304c;border:1px solid var(--gold);padding:12px 16px;
+      border-radius:12px;margin-bottom:15px;color:var(--gold)}
+    .notice a {text-decoration:underline;font-weight:800}
+    @media (max-width:620px) {.container{padding:20px 13px 50px}.item{padding:16px;gap:10px;flex-wrap:wrap}
+      .item-action{margin-left:52px}.toolbar{align-items:stretch}}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="top">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">♨</span> GasLink AI</div>
+      <a class="back" href="{% url 'customer_dashboard' %}">← Dashboard</a>
+    </header>
+
+    <section class="intro">
+      <h1>Notifications {% if unread_count %}<span class="count">{{ unread_count }} unread</span>{% endif %}</h1>
+      <p class="lead">Your LPG order activity and updates, saved securely to your account.</p>
+    </section>
+
+    <nav class="toolbar" aria-label="Notification controls">
+      <div class="filters">
+        <a class="tab {% if current_filter == 'all' %}active{% endif %}" href="{% url 'notifications' %}">All</a>
+        <a class="tab {% if current_filter == 'unread' %}active{% endif %}" href="{% url 'notifications' %}?filter=unread">Unread</a>
+      </div>
+      <div class="actions">
+        <form method="post" action="{% url 'notification_mark_all_read' %}">{% csrf_token %}
+          <button class="action" type="submit">Mark all as read</button></form>
+        <form method="post" action="{% url 'notification_clear_read' %}" onsubmit="return confirm('Delete all read notifications?');">{% csrf_token %}
+          <button class="action danger" type="submit">Clear read</button></form>
+      </div>
+    </nav>
+
+    <div class="notice" id="newNotice" role="status">New order notifications are available.
+      <a href="{% url 'notifications' %}">Refresh to view</a></div>
+    <section class="list" aria-label="Your notifications">
+      {% for item in notifications %}
+      <article class="item {% if not item.is_read %}unread{% endif %}">
+        <div class="symbol" aria-hidden="true">{% if item.kind == 'ORDER_CREATED' %}🛒{% elif item.kind == 'ORDER_STATUS' %}📦{% elif item.kind == 'REFILL_REMINDER' %}⏰{% else %}🔔{% endif %}</div>
+        <div class="content">
+          <div class="item-title">{{ item.title }}</div>
+          <p class="item-message">{{ item.message }}</p>
+          <div class="meta">
+            <span>{{ item.created_at|date:"d M Y, g:i A" }}</span>
+            <span class="pill">{{ item.get_kind_display }}</span>
+            {% if not item.is_read %}<span class="dot" aria-label="Unread"></span><span>Unread</span>{% endif %}
+          </div>
+        </div>
+        {% if item.is_read %}
+          <form method="post" action="{% url 'notification_mark_unread' item.pk %}">{% csrf_token %}
+            <button class="item-action" type="submit">Mark unread</button></form>
+        {% else %}
+          <form method="post" action="{% url 'notification_mark_read' item.pk %}">{% csrf_token %}
+            <button class="item-action" type="submit">Mark read</button></form>
+        {% endif %}
+      </article>
+      {% empty %}
+      <div class="empty"><div class="empty-icon">🔔</div>
+        <h2>No notifications yet</h2>
+        <p>Your order updates will appear here when you place an order or its status changes.</p></div>
+      {% endfor %}
+    </section>
+  </main>
+  <script>
+    (function () {
+      const url = "{% url 'notification_status' %}";
+      const banner = document.getElementById('newNotice');
+      let initialId = null;
+      async function poll() {
+        if (document.hidden) return;
+        try {
+          const response = await fetch(url, {credentials: 'same-origin', cache: 'no-store'});
+          if (!response.ok) return;
+          const data = await response.json();
+          if (initialId === null) {initialId = data.latest_id;return;}
+          if (data.latest_id > initialId) banner.style.display = 'block';
+        } catch (_) { /* Offline: normal page controls remain usable. */ }
+      }
+      poll();
+      window.setInterval(poll, 12000);
+    })();
+  </script>
+</body>
+</html>

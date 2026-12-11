@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="auth-card">
+        <div class="auth-right">
+            <div class="auth-form-box">
+                <h2>Verify Your Email</h2>
+
+                <p class="auth-subtitle">
+                    Check your inbox for the GasLink AI
+                    verification link.
+                </p>
+
+                <p>
+                    The link expires after 24 hours.
+                    Please also check your spam folder.
+                </p>
+
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+
+                <form method="post"
+                      action="{% url 'resend_verification' %}">
+                    {% csrf_token %}
+
+                    <div class="register-field">
+                        <label for="verification-email">
+                            Email Address
+                        </label>
+                        <input
+                            id="verification-email"
+                            type="email"
+                            name="email"
+                            required
+                            autocomplete="email"
+                            placeholder="Enter your registered email"
+                        >
+                    </div>
+
+                    <button type="submit"
+                            class="btn auth-submit-btn">
+                        Resend Verification Email
+                    </button>
+                </form>
+
+                <div class="auth-footer-text">
+                    <a href="{% url 'login' %}">
+                        Back to Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

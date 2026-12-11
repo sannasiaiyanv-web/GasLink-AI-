@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GasLink Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #21152e;
+            color: #f7f1fa;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .chat-app {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            min-height: 0;
+            overflow: hidden;
+            background: #21152e;
+        }
+
+        /* Welcome section */
+
+        .chat-intro {
+            flex: 0 0 auto;
+            padding: 15px 17px;
+            background: #2e1e3c;
+            border-bottom: 1px solid #58436b;
+        }
+
+        .chat-intro h2 {
+            margin: 0 0 5px;
+            color: #f3c76d;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .chat-intro p {
+            margin: 0;
+            color: #d9cce3;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Scrollable conversation */
+
+        .chat-messages {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            gap: 12px;
+            padding: 16px 13px;
+            padding-bottom: 16px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-padding-bottom: 16px;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #705482 transparent;
+        }
+
+        /* Message bubbles */
+
+        .chat-message {
+            display: block;
+            flex: 0 0 auto;
+            align-self: flex-start;
+            width: fit-content;
+            max-width: 90%;
+            padding: 12px 14px;
+            margin: 0;
+
+            background: #39264c;
+            color: #f7f1fa;
+            border: 1px solid #604878;
+            border-radius: 12px;
+
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.6;
+            text-align: left;
+
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .chat-message.agent {
+            align-self: flex-start;
+            background: #39264c;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-message.customer,
+        .chat-message.pending {
+            align-self: flex-end;
+            background: #765096;
+            border-color: #765096;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Typing indicator */
+
+        .chat-message.typing {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #e9dff0;
+        }
+
+        .typing-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #f3c76d;
+            animation: typing-bounce 1.2s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing-bounce {
+            0%, 60%, 100% {
+                opacity: 0.35;
+                transform: translateY(0);
+            }
+
+            30% {
+                opacity: 1;
+                transform: translateY(-4px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .typing-dots span {
+                animation: none;
+                opacity: 1;
+            }
+        }
+
+        /* Error message */
+
+        .chat-error {
+            flex: 0 0 auto;
+            margin: 0;
+            padding: 9px 14px;
+            color: #ffb7b7;
+            background: #35213e;
+            font-size: 12px;
+        }
+
+        /* Fixed message composer */
+
+        .chat-footer {
+            flex: 0 0 auto;
+            width: 100%;
+            background: #2e1d3c;
+            border-top: 1px solid #58436b;
+        }
+
+        .chat-form {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            gap: 9px;
+            margin: 0;
+            padding: 12px 13px 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-width: 0;
+            height: 44px;
+            padding: 0 13px;
+
+            background: #402c51;
+            color: #ffffff;
+            border: 1px solid #765f88;
+            border-radius: 10px;
+
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-input::placeholder {
+            color: #c7b4d3;
+        }
+
+        .chat-input:focus {
+            border-color: #f3c76d;
+            box-shadow: 0 0 0 2px rgba(243,199,109,0.1);
+        }
+
+        .send-button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            flex: 0 0 auto;
+
+            height: 44px;
+            padding: 0 17px;
+            background: #f3c76d;
+            color: #241431;
+            border: none;
+            border-radius: 10px;
+
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .send-button:hover {
+            background: #ffdc91;
+        }
+
+        .send-button:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .clear-form {
+            margin: 0;
+            padding: 0 14px 10px;
+            text-align: right;
+        }
+
+        .clear-button {
+            padding: 4px 0;
+            background: transparent;
+            color: #cfb9db;
+            border: none;
+
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .clear-button:hover {
+            color: #f3c76d;
+        }
+
+        @media (max-width: 480px) {
+            .chat-intro {
+                padding: 13px 14px;
+            }
+
+            .chat-messages {
+                padding: 12px 10px 16px;
+                gap: 10px;
+            }
+
+            .chat-message {
+                max-width: 92%;
+                padding: 11px 12px;
+            }
+
+            .chat-form {
+                padding: 10px 10px 7px;
+            }
+
+            .send-button {
+                padding: 0 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-app">
+
+    <!-- WELCOME SECTION -->
+
+    <div class="chat-intro">
+        <h2>How can we help?</h2>
+        <p>
+            Product enquiries, order updates and refill assistance.
+        </p>
+    </div>
+
+    <!-- CHAT MESSAGES -->
+
+    <div
+        class="chat-messages"
+        id="chatMessages"
+        role="log"
+        aria-label="Conversation history"
+    >
+
+        {% for chat in chat_history %}
+
+            <div class="chat-message {{ chat.sender }}">{{ chat.message }}</div>
+
+        {% empty %}
+
+            <div class="chat-message agent">
+                Welcome to GasLink. How may we assist you today?
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- ERROR MESSAGE -->
+
+    {% if chat_error %}
+        <p class="chat-error">{{ chat_error }}</p>
+    {% endif %}
+
+    <!-- MESSAGE COMPOSER -->
+
+    <div class="chat-footer">
+
+        <form method="post" class="chat-form">
+            {% csrf_token %}
+
+            <input
+                type="text"
+                name="message"
+                class="chat-input"
+                placeholder="Type your message..."
+                maxlength="500"
+                autocomplete="off"
+                aria-label="Your message"
+                required
+            >
+
+            <button type="submit" class="send-button">
+                Send
+            </button>
+        </form>
+
+        <!-- CLEAR CONVERSATION -->
+
+        <form method="post" class="clear-form">
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="action"
+                value="clear"
+            >
+
+            <button type="submit" class="clear-button">
+                Clear conversation
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<!-- SINGLE CHAT CONTROLLER -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const messages = document.getElementById("chatMessages");
+    const form = document.querySelector(".chat-form");
+    const input = form ? form.querySelector('[name="message"]') : null;
+    const sendButton = form ? form.querySelector(".send-button") : null;
+    const clearForm = document.querySelector(".clear-form");
+
+    if (!messages || !form || !input || !sendButton) {
+        return;
+    }
+
+    let isSending = false;
+
+    // Always show the newest message.
+    function scrollToLatest() {
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                messages.scrollTop = messages.scrollHeight;
+            });
+        });
+    }
+
+    function addBubble(text, kind) {
+        const bubble = document.createElement("div");
+        bubble.className = "chat-message " + kind;
+        bubble.textContent = text;
+        messages.appendChild(bubble);
+        return bubble;
+    }
+
+    // Create one animated typing indicator.
+    function addTypingIndicator() {
+        const indicator = document.createElement("div");
+
+        indicator.className = "chat-message agent typing";
+        indicator.setAttribute("role", "status");
+        indicator.setAttribute(
+            "aria-label",
+            "GasLink Assistant is typing"
+        );
+
+        const label = document.createElement("span");
+        label.textContent = "GasLink Assistant is typing";
+        indicator.appendChild(label);
+
+        const dots = document.createElement("span");
+        dots.className = "typing-dots";
+        dots.setAttribute("aria-hidden", "true");
+
+        for (let i = 0; i < 3; i++) {
+            dots.appendChild(document.createElement("span"));
+        }
+
+        indicator.appendChild(dots);
+        messages.appendChild(indicator);
+
+        return indicator;
+    }
+
+    function showError(text) {
+        let error = document.querySelector(".chat-error");
+
+        if (!error) {
+            error = document.createElement("p");
+            error.className = "chat-error";
+
+            const footer = document.querySelector(".chat-footer");
+
+            if (footer) {
+                footer.before(error);
+            }
+        }
+
+        error.textContent = text;
+    }
+
+    function clearError() {
+        const error = document.querySelector(".chat-error");
+        if (error) error.remove();
+    }
+
+    // Submit message without reloading the whole chat.
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        if (isSending) return;
+
+        const text = input.value.trim();
+
+        if (!text) return;
+
+        if (text.length > 500) {
+            showError("Please keep your message under 500 characters.");
+            return;
+        }
+
+        const formData = new FormData(form);
+        formData.set("message", text);
+
+        isSending = true;
+        sendButton.disabled = true;
+
+        const clearButton = clearForm
+            ? clearForm.querySelector("button")
+            : null;
+
+        if (clearButton) {
+            clearButton.disabled = true;
+        }
+
+        clearError();
+
+        // Show user's message immediately.
+        const pending = addBubble(text, "customer pending");
+
+        // Show animated typing indicator.
+        const typing = addTypingIndicator();
+
+        scrollToLatest();
+
+        const startedAt = performance.now();
+
+        try {
+
+            // Send the message to the existing Django view.
+            const response = await fetch(
+                form.action || window.location.href,
+                {
+                    method: "POST",
+                    body: formData,
+                    credentials: "same-origin",
+                    redirect: "follow",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Chat request returned HTTP " + response.status
+                );
+            }
+
+            // Parse the updated Django chat page.
+            const html = await response.text();
+
+            const parsed = new DOMParser().parseFromString(
+                html,
+                "text/html"
+            );
+
+            const updated = parsed.getElementById("chatMessages");
+
+            if (!updated) {
+                throw new Error(
+                    "Chat content missing from server response"
+                );
+            }
+
+            // Ensure the loading animation is noticeable.
+            const remaining = Math.max(
+                0,
+                650 - (performance.now() - startedAt)
+            );
+
+            if (remaining > 0) {
+                await new Promise(resolve =>
+                    setTimeout(resolve, remaining)
+                );
+            }
+
+            // Replace only the chat messages.
+            messages.replaceChildren(
+                ...Array.from(updated.childNodes).map(
+                    node => document.importNode(node, true)
+                )
+            );
+
+            const returnedError = parsed.querySelector(".chat-error");
+
+            if (returnedError) {
+                showError(returnedError.textContent.trim());
+            } else {
+                input.value = "";
+            }
+
+            // Keep the latest response fully visible.
+            scrollToLatest();
+            input.focus();
+
+        } catch (error) {
+
+            console.error("GasLink chat request failed:", error);
+
+            pending.remove();
+            typing.remove();
+
+            showError(
+                "Could not confirm your message was delivered. " +
+                "Refresh the chat before retrying to avoid duplicates."
+            );
+
+            scrollToLatest();
+
+        } finally {
+
+            isSending = false;
+            sendButton.disabled = false;
+
+            if (clearButton) {
+                clearButton.disabled = false;
+            }
+        }
+    });
+
+    // Scroll to the latest message when the chat first opens.
+    scrollToLatest();
+
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="update-status-page">
+
+    <div class="update-status-hero">
+        <div>
+            <span class="hero-pill light-pill">Update Order Status</span>
+            <h1>Order #{{ order.id }}</h1>
+            <p>
+                Update the delivery progress for this customer LPG order.
+                The customer will see the latest status on the tracking page.
+            </p>
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}" class="btn outline-btn">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="update-status-layout">
+
+        <div class="update-status-card">
+
+            <h2>Order Information</h2>
+
+            <div class="status-info-grid">
+                <div>
+                    <span>Customer</span>
+                    <strong>{{ order.customer.username }}</strong>
+                </div>
+
+                <div>
+                    <span>Total Amount</span>
+                    <strong>RM {{ order.total_amount }}</strong>
+                </div>
+
+                <div>
+                    <span>Current Status</span>
+                    <strong>{{ order.get_current_status_display }}</strong>
+                </div>
+
+                <div>
+                    <span>Payment Method</span>
+                    <strong>{{ order.get_payment_method_display }}</strong>
+                </div>
+
+                <div>
+                    <span>Payment Status</span>
+                    <strong>{{ order.get_payment_status_display }}</strong>
+                </div>
+
+                <div>
+                    <span>Order Date</span>
+                    <strong>{{ order.order_date|date:"M d, Y, h:i A" }}</strong>
+                </div>
+            </div>
+
+            <div class="status-address-box">
+                <span>Delivery Address</span>
+                <p>{{ order.delivery_address|default:"No delivery address provided" }}</p>
+            </div>
+
+            <div class="status-products-box">
+                <span>Products Ordered</span>
+
+                {% for item in order.orderitem_set.all %}
+                    <div class="status-product-row">
+                        <strong>{{ item.product.cylinder_type }}</strong>
+                        <p>
+                            Quantity: {{ item.quantity }} |
+                            Subtotal: RM {{ item.subtotal }}
+                        </p>
+                    </div>
+                {% empty %}
+                    <p>No product item found.</p>
+                {% endfor %}
+            </div>
+
+        </div>
+
+{% if order.payment_method == "COD" %}
+<div class="update-form-card">
+    <h2>Cash on Delivery Payment</h2>
+
+    <p>
+        Amount: <strong>RM {{ order.total_amount }}</strong>
+    </p>
+
+    <p>
+        Payment Status:
+        <strong>{{ order.get_payment_status_display }}</strong>
+    </p>
+
+    {% if order.payment_status == "PAID" %}
+        <p style="color: #4ade80;">
+            Payment received and confirmed.
+        </p>
+
+    {% elif order.current_status == "DELIVERED" %}
+
+        <form
+            method="post"
+            action="{% url 'confirm_cod_payment' order.id %}"
+            onsubmit="return confirm('Confirm cash payment was collected for this order?');"
+        >
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                style="
+                    background: #f6c64b;
+                    color: #21142f;
+                    border: none;
+                    border-radius: 12px;
+                    padding: 14px 22px;
+                    font-weight: bold;
+                    cursor: pointer;
+                "
+            >
+                Confirm Payment Received
+            </button>
+        </form>
+
+    {% else %}
+        <p>
+            Payment confirmation becomes available
+            after delivery.
+        </p>
+    {% endif %}
+</div>
+{% endif %}
+
+        <div class="update-form-card">
+
+            <h2>Update Delivery Status</h2>
+            <p>
+                Select the latest order status and add supplier remarks.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <label for="current_status">New Status</label>
+                <select id="current_status" name="current_status" required>
+                    <option value="RECEIVED" {% if order.current_status == 'RECEIVED' %}selected{% endif %}>
+                        Order Received
+                    </option>
+
+                    <option value="PROCESSING" {% if order.current_status == 'PROCESSING' %}selected{% endif %}>
+                        Processing
+                    </option>
+
+                    <option value="OUT_FOR_DELIVERY" {% if order.current_status == 'OUT_FOR_DELIVERY' %}selected{% endif %}>
+                        Out for Delivery
+                    </option>
+
+                    <option value="DELIVERED" {% if order.current_status == 'DELIVERED' %}selected{% endif %}>
+                        Delivered
+                    </option>
+                </select>
+
+                <label for="remarks">Remarks</label>
+                <textarea 
+                    id="remarks" 
+                    name="remarks" 
+                    rows="5" 
+                    placeholder="Example: Order packed, rider assigned, or delivered to customer."
+                ></textarea>
+
+                <button type="submit" class="btn order-submit-btn update-status-btn">
+                    Save Status Update
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

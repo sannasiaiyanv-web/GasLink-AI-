@@ -1,0 +1,42 @@
+
+# Confidential configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+
+# Database and backups
+*.sqlite3
+*.dump
+*.sql
+*.backup
+chatbot_backup_*/
+recovery_backup/
+*.bak
+
+# Django generated files
+staticfiles/
+media/
+*.log
+
+# Local development
+.vscode/
+.idea/
+.DS_Store
+
+# Local validation scripts
+gaslink_refill_history_audit_*.py
+gaslink_refill_validation_*.py
+*.backup.*
+
+# Accidental duplicate files
+recommendations/refill_engine.py\ 
+recommendations/signals.py\ 
+templates/accounts/admin_login.html.

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="supplier-products-page">
+
+    <div class="supplier-products-hero">
+        <div>
+            <span class="hero-pill light-pill">Inventory Management</span>
+            <h1>Manage LPG Products</h1>
+            <p>
+                Update LPG cylinder price, stock quantity, and product availability.
+                Customer product pages will reflect these inventory changes.
+            </p>
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}" class="btn outline-btn">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if messages %}
+        <div class="inventory-message-box">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if products %}
+
+        <div class="inventory-grid">
+
+            {% for product in products %}
+                <div class="inventory-card">
+
+                    <div class="inventory-image-box">
+                        {% if "12" in product.cylinder_type %}
+                            <img src="{% static 'images/lpg-12kg.png' %}" alt="12kg LPG Cylinder">
+                        {% elif "14" in product.cylinder_type %}
+                            <img src="{% static 'images/lpg-14kg.png' %}" alt="14kg LPG Cylinder">
+                        {% elif "50" in product.cylinder_type %}
+                            <img src="{% static 'images/lpg-50kg.png' %}" alt="50kg LPG Cylinder">
+                        {% else %}
+                            <img src="{% static 'images/home-lpg.png' %}" alt="LPG Cylinder">
+                        {% endif %}
+                    </div>
+
+                    <div class="inventory-content">
+                        <div class="inventory-card-header">
+                            <div>
+                                <span class="inventory-label">Product</span>
+                                <h2>{{ product.cylinder_type }}</h2>
+                            </div>
+
+                            {% if product.availability and product.stock_quantity > 0 %}
+                                <strong class="inventory-status available">Available</strong>
+                            {% else %}
+                                <strong class="inventory-status unavailable">Unavailable</strong>
+                            {% endif %}
+                        </div>
+
+                        <div class="inventory-info-row">
+                            <div>
+                                <span>Current Price</span>
+                                <strong>RM {{ product.price }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Current Stock</span>
+                                <strong>{{ product.stock_quantity }}</strong>
+                            </div>
+                        </div>
+
+                        {% if product.stock_quantity <= 5 %}
+                            <div class="low-stock-alert">
+                                Low stock warning: Please restock this LPG product.
+                            </div>
+                        {% endif %}
+
+                        <form method="post" action="{% url 'update_supplier_product' product.id %}" class="inventory-form">
+                            {% csrf_token %}
+
+                            <label for="price-{{ product.id }}">Update Price</label>
+                            <input 
+                                type="number" 
+                                id="price-{{ product.id }}"
+                                name="price" 
+                                value="{{ product.price }}" 
+                                step="0.01"
+                                min="0"
+                                required
+                            >
+
+                            <label for="stock-{{ product.id }}">Update Stock Quantity</label>
+                            <input 
+                                type="number" 
+                                id="stock-{{ product.id }}"
+                                name="stock_quantity" 
+                                value="{{ product.stock_quantity }}" 
+                                min="0"
+                                required
+                            >
+
+                            <label class="inventory-checkbox">
+                                <input 
+                                    type="checkbox" 
+                                    name="availability"
+                                    {% if product.availability %}checked{% endif %}
+                                >
+                                <span>Product Available</span>
+                            </label>
+
+                            <button type="submit" class="btn order-submit-btn inventory-update-btn">
+                                Save Product Update
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-product-card">
+            <h2>No Products Found</h2>
+            <p>No LPG products are currently available in the database.</p>
+            <a href="/admin/products/product/add/" class="btn btn-secondary">
+                Add Product in Django Admin
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

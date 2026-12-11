@@ -1,0 +1,251 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="hero-bg-section">
+    <div class="hero-overlay"></div>
+
+    <div class="hero-inner">
+        <div class="hero-copy">
+            <span class="hero-pill">AI LPG Ordering System</span>
+
+            <h1 class="image-text-heading">
+                GasLink AI
+            </h1>
+
+            <p>
+                Order LPG faster, track updates live, and get smart refill reminders.
+            </p>
+
+            <div class="hero-actions">
+                {% if not user.is_authenticated %}
+                    <a class="btn btn-secondary" href="{% url 'product_list' %}">
+                        Browse LPG Products
+                    </a>
+
+                    <a class="btn outline-btn" href="{% url 'register' %}">
+                        Create Account
+                    </a>
+
+                    <a class="btn admin-login-btn" href="{% url 'login' %}">
+                        Customer Login
+                    </a>
+                {% else %}
+                    {% if user.is_staff %}
+                        <a class="btn btn-secondary" href="{% url 'product_list' %}">
+                            Browse LPG Products
+                        </a>
+
+                        <a class="btn outline-btn" href="{% url 'admin_dashboard' %}">
+                            Dashboard
+                        </a>
+                    {% else %}
+                        <a class="btn btn-secondary" href="{% url 'product_list' %}">
+                            Order LPG Now
+                        </a>
+
+                        <a class="btn outline-btn" href="{% url 'customer_dashboard' %}">
+                            Dashboard
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="hero-live-card">
+                <div class="live-card-header">
+                    <span class="live-dot"></span>
+                    <strong>Live System Status</strong>
+                </div>
+
+                <div class="live-card-list">
+                    <p>Real-time order tracking active</p>
+                    <p>AI refill reminder enabled</p>
+                    <p>Supplier inventory synced</p>
+                </div>
+            </div>
+
+            <div class="hero-stats premium-stats">
+                <div>
+                    <strong>24/7</strong>
+                    <span>Online Ordering</span>
+                </div>
+
+                <div>
+                    <strong>AI</strong>
+                    <span>Refill Prediction</span>
+                </div>
+
+                <div>
+                    <strong>Live</strong>
+                    <span>Order Tracking</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FLOATING GASLINK AI MASCOT -->
+        <div class="hero-image-wrap">
+            <div class="gaslink-hero-mascot">
+
+                <div class="gaslink-mascot-glow"></div>
+
+                <div class="gaslink-mascot-floating">
+                    <img
+                        src="{% static 'images/gaslink-mascot.webp' %}"
+                        alt="GasLink AI friendly LPG cylinder mascot"
+                        class="gaslink-mascot-image"
+                        fetchpriority="high"
+                    >
+                </div>
+
+                <div class="gaslink-mascot-shadow"></div>
+
+            </div>
+        </div>
+        <!-- END FLOATING MASCOT -->
+
+    </div>
+</section>
+
+<section class="bento-section">
+    <div class="section-title">
+        <span class="hero-pill light-pill">GasLink AI Platform</span>
+        <h2>One System for Customers and Suppliers</h2>
+        <p>
+            GasLink AI combines online ordering, real-time order tracking,
+            refill prediction, and supplier reporting in one modern platform.
+        </p>
+    </div>
+
+    <div class="bento-grid">
+        <div class="bento-card bento-image-card">
+            <img src="{% static 'images/bento-cylinders.jpg' %}" alt="LPG cylinder storage">
+            <div class="bento-image-content">
+                <h3>Supplier Order Management</h3>
+                <p>Admin can monitor orders, update delivery status, and analyse product demand.</p>
+            </div>
+        </div>
+
+        <div class="bento-card small-bento">
+            <div class="bento-number">01</div>
+            <h3>Online LPG Ordering</h3>
+            <p>Customers can select LPG cylinders and place delivery orders online.</p>
+        </div>
+
+        <div class="bento-card small-bento">
+            <div class="bento-number">02</div>
+            <h3>Live Order Tracking</h3>
+            <p>Customers can track order status from received to delivered.</p>
+        </div>
+
+        <div class="bento-card small-bento">
+            <div class="bento-number">03</div>
+            <h3>AI Refill Prediction</h3>
+            <p>The system estimates the next refill date using purchase history.</p>
+        </div>
+
+        <div class="bento-card small-bento">
+            <div class="bento-number">04</div>
+            <h3>Sales & Demand Reports</h3>
+            <p>Admin can view product demand and order status through charts.</p>
+        </div>
+    </div>
+</section>
+
+<section class="safety-section" id="safety">
+    <div class="section-title">
+        <span class="hero-pill light-pill">LPG Safety Awareness</span>
+        <h2>Safety Tips for LPG Cylinder Usage</h2>
+        <p>
+            Safety information helps customers handle LPG cylinders responsibly after ordering.
+        </p>
+    </div>
+
+    <div class="safety-layout">
+        <div class="safety-image-card">
+            <img src="{% static 'images/safety-knob.jpg' %}" alt="LPG stove safety">
+
+            <div class="safety-image-overlay">
+                <h3>Safe LPG Handling</h3>
+                <p>
+                    Customers should always check the gas knob, hose, regulator,
+                    and stove area before using LPG.
+                </p>
+            </div>
+        </div>
+
+        <div class="safety-grid safety-grid-compact">
+            <div class="safety-card">
+                <div class="safety-icon">01</div>
+                <h3>Keep Cylinder Upright</h3>
+                <p>Always place the LPG cylinder upright on a stable surface.</p>
+            </div>
+
+            <div class="safety-card">
+                <div class="safety-icon">02</div>
+                <h3>Use Ventilated Area</h3>
+                <p>Keep cylinders in a ventilated area and away from heat sources.</p>
+            </div>
+
+            <div class="safety-card">
+                <div class="safety-icon">03</div>
+                <h3>Check for Gas Leaks</h3>
+                <p>Use soap solution to check leaks. Never use fire or matches.</p>
+            </div>
+
+            <div class="safety-card">
+                <div class="safety-icon">04</div>
+                <h3>Replace Hose Regularly</h3>
+                <p>Check hose and regulator condition and replace damaged parts.</p>
+            </div>
+
+            <div class="safety-card">
+                <div class="safety-icon">05</div>
+                <h3>Keep Stove Higher</h3>
+                <p>Place the stove above the cylinder level for safer operation.</p>
+            </div>
+
+            <div class="safety-card">
+                <div class="safety-icon">06</div>
+                <h3>Avoid Unsafe Connections</h3>
+                <p>Do not connect multiple stoves using unsafe T-connections.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="workflow-section">
+    <div class="section-title">
+        <span class="hero-pill light-pill">How It Works</span>
+        <h2>Simple LPG Ordering Flow</h2>
+    </div>
+
+    <div class="workflow-grid">
+        <div class="workflow-step">
+            <span>1</span>
+            <h3>Register</h3>
+            <p>Customer creates an account.</p>
+        </div>
+
+        <div class="workflow-step">
+            <span>2</span>
+            <h3>Order LPG</h3>
+            <p>Customer selects cylinder and quantity.</p>
+        </div>
+
+        <div class="workflow-step">
+            <span>3</span>
+            <h3>Admin Updates</h3>
+            <p>Supplier updates delivery status.</p>
+        </div>
+
+        <div class="workflow-step">
+            <span>4</span>
+            <h3>Track & Refill</h3>
+            <p>Customer tracks order and receives refill recommendation.</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

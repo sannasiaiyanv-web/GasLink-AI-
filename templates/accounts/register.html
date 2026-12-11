@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="auth-page register-page">
+    <div class="auth-card register-auth-card">
+
+        <div class="auth-left register-auth-left">
+            <span class="hero-pill">Create Account</span>
+
+            <h1>Join SmartLPG</h1>
+
+            <p>
+                Create your customer account to order LPG cylinders online,
+                track your delivery status, and receive smart refill recommendations.
+            </p>
+
+            <div class="auth-feature-list">
+                <div>
+                    <strong>Fast LPG Ordering</strong>
+                    <span>Select your LPG cylinder and place your order online.</span>
+                </div>
+
+                <div>
+                    <strong>Order Tracking</strong>
+                    <span>Track your order status from pending to delivered.</span>
+                </div>
+
+                <div>
+                    <strong>AI Refill Support</strong>
+                    <span>Get recommended refill dates based on your order history.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-right">
+            <div class="auth-form-box register-form-box">
+
+                <div class="auth-icon">
+                    <div class="mini-cylinder">
+                        <div class="mini-cylinder-handle"></div>
+                        <div class="mini-cylinder-neck"></div>
+                        <div class="mini-cylinder-body">LPG</div>
+                    </div>
+                </div>
+
+                <h2>Create Account</h2>
+                <p class="auth-subtitle">Register as a SmartLPG customer</p>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% for field in form %}
+                        <div class="register-field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small class="field-help">{{ field.help_text }}</small>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                    {% if form.non_field_errors %}
+                        <div class="auth-error">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn auth-submit-btn">Create Account</button>
+                </form>
+
+                <div class="auth-footer-text">
+                    <span>Already have an account?</span>
+                    <a href="{% url 'login' %}">Login here</a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,151 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="auth-page">
+    <div class="auth-card">
+
+        <!-- CUSTOMER INFORMATION -->
+
+        <div class="auth-left">
+
+            <span class="hero-pill">
+                Customer Portal
+            </span>
+
+            <h1>Welcome to GasLink AI</h1>
+
+            <p>
+                Your trusted LPG ordering platform.
+                Order gas cylinders, track your deliveries,
+                and receive intelligent refill recommendations.
+            </p>
+
+            <div class="auth-feature-list">
+
+                <div>
+                    <strong>Easy LPG Ordering</strong>
+                    <span>
+                        Order your preferred LPG cylinder anytime,
+                        anywhere.
+                    </span>
+                </div>
+
+                <div>
+                    <strong>Real-Time Delivery Tracking</strong>
+                    <span>
+                        Monitor your LPG order from confirmation
+                        until delivery.
+                    </span>
+                </div>
+
+                <div>
+                    <strong>Secure Online Payments</strong>
+                    <span>
+                        Pay online securely or choose Cash on Delivery.
+                    </span>
+                </div>
+
+                <div>
+                    <strong>AI Refill Recommendations</strong>
+                    <span>
+                        Receive intelligent refill reminders based
+                        on your LPG usage and order history.
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CUSTOMER LOGIN FORM -->
+
+        <div class="auth-right">
+
+            <div class="auth-form-box">
+
+                <div class="auth-icon">
+                    <div class="mini-cylinder">
+                        <div class="mini-cylinder-handle"></div>
+                        <div class="mini-cylinder-neck"></div>
+                        <div class="mini-cylinder-body">LPG</div>
+                    </div>
+                </div>
+
+                <h2>Customer Login</h2>
+
+                <p class="auth-subtitle">
+                    Sign in to your GasLink AI account
+                </p>
+
+                {% if form.errors %}
+                    <div class="auth-error">
+                        {{ form.non_field_errors }}
+
+                        {% if not form.non_field_errors %}
+                            Unable to sign in. Please check your details.
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <label for="id_username">
+                        Customer Username
+                    </label>
+
+                    <input
+                        type="text"
+                        name="username"
+                        id="id_username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        value="{{ form.username.value|default_if_none:'' }}"
+                        required
+                    >
+
+                    <label for="id_password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="id_password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="submit"
+                        class="btn auth-submit-btn"
+                    >
+                        Sign In as Customer
+                    </button>
+
+                </form>
+
+                <div class="auth-footer-text">
+
+                    <span>New to GasLink AI?</span>
+
+                    <a href="{% url 'register' %}">
+                        Create an account
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

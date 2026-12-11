@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="admin-dashboard-page">
+
+    <div class="admin-hero">
+        <div>
+            <span class="hero-pill light-pill">Supplier Admin Dashboard</span>
+            <h1>Manage LPG Orders</h1>
+            <p>
+                Monitor customer LPG orders, payment status, delivery progress,
+                and supplier operations from one organized dashboard.
+            </p>
+        </div>
+
+        <a href="{% url 'report_dashboard' %}" class="btn btn-secondary">
+            View Reports
+        </a>
+    </div>
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card">
+            <span>Total Orders</span>
+            <h2>{{ total_orders }}</h2>
+            <p>All customer orders received.</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Received Orders</span>
+            <h2>{{ received_orders }}</h2>
+            <p>New orders awaiting processing.</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Processing</span>
+            <h2>{{ processing_orders }}</h2>
+            <p>Orders being prepared.</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Out for Delivery</span>
+            <h2>{{ out_for_delivery_orders }}</h2>
+            <p>Orders currently on the way.</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Delivered</span>
+            <h2>{{ delivered_orders }}</h2>
+            <p>Completed customer orders.</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Total Sales</span>
+            <h2>RM {{ total_sales }}</h2>
+            <p>Total order value recorded.</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Paid Orders</span>
+            <h2>{{ paid_orders }}</h2>
+            <p>Orders paid through simulation.</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Pending Payment</span>
+            <h2>{{ pending_payment_orders }}</h2>
+            <p>Mostly cash on delivery orders.</p>
+        </div>
+
+    </div>
+{% include "supplier/forecast_widget.html" %}
+    <div class="admin-main-grid">
+
+        <div class="admin-panel admin-orders-panel">
+            <div class="admin-panel-header">
+                <div>
+                    <span class="hero-pill light-pill">Recent Orders</span>
+                    <h2>Latest Customer Orders</h2>
+                </div>
+
+                <a href="{% url 'report_dashboard' %}" class="admin-panel-link">
+                    Full Report
+                </a>
+            </div>
+
+            {% if recent_orders %}
+                <div class="admin-order-table">
+
+                    <div class="admin-table-head">
+                        <span>Order</span>
+                        <span>Customer</span>
+                        <span>Status</span>
+                        <span>Payment</span>
+                        <span>Total</span>
+                        <span>Action</span>
+                    </div>
+
+                    {% for order in recent_orders %}
+                        <div class="admin-table-row">
+                            <span>#{{ order.id }}</span>
+                            <span>{{ order.customer.username }}</span>
+
+                            <span>
+                                <strong class="admin-status-pill">
+                                    {{ order.get_current_status_display }}
+                                </strong>
+                            </span>
+
+                            <span>{{ order.get_payment_status_display }}</span>
+                            <span>RM {{ order.total_amount }}</span>
+
+                            <span>
+                                <a href="{% url 'update_order_status' order.id %}" class="admin-update-link">
+                                    Update
+                                </a>
+                            </span>
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <div class="dash-empty-box">
+                    <h3>No orders found</h3>
+                    <p>Customer orders will appear here once submitted.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="admin-panel">
+            <span class="hero-pill light-pill">Quick Actions</span>
+            <h2>Supplier Tools</h2>
+
+            <div class="admin-action-list">
+                <a href="{% url 'report_dashboard' %}">
+                    <strong>View Reports</strong>
+                    <span>Check total orders, sales, and delivery status.</span>
+                </a>
+
+                <a href="{% url 'supplier_products' %}">
+    <strong>Manage Inventory</strong>
+    <span>Update LPG price, stock quantity, and availability.</span>
+    </a>
+
+                <a href="/admin/">
+                    <strong>Django Admin</strong>
+                    <span>Manage backend records and product data.</span>
+                </a>
+            </div>
+
+            <div class="admin-note-box">
+                <strong>Admin Function</strong>
+                <p>
+                    The supplier can monitor orders, update delivery progress,
+                    and review payment status for each LPG order.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

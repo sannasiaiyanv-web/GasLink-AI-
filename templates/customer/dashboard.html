@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="customer-widget-dashboard">
+
+    <div class="dash-hero-card">
+        <div>
+            <span class="hero-pill light-pill">Customer Dashboard</span>
+            <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+            <p>
+                Manage your LPG orders, track delivery progress, view your cart,
+                and receive AI refill recommendations in one place.
+            </p>
+
+            <div class="dash-hero-buttons">
+                <a href="{% url 'product_list' %}" class="btn btn-secondary">Order LPG Now</a>
+                <a href="{% url 'view_cart' %}" class="btn outline-btn">View Cart</a>
+                <a href="{% url 'order_tracking' %}" class="btn outline-btn">Track Order</a>
+            </div>
+        </div>
+
+        <div class="dash-mini-widget">
+            <span>AI Refill Status</span>
+            <h2>{{ refill_status }}</h2>
+            <p>{{ refill_message }}</p>
+
+            {% if recommendation %}
+                <div class="dash-refill-details">
+                    <div>
+                        <small>Predicted Date</small>
+                        <strong>{{ recommendation.predicted_date|date:"M d, Y" }}</strong>
+                    </div>
+
+                    <div>
+                        <small>Average Interval</small>
+                        <strong>{{ recommendation.average_interval_days }} days</strong>
+                    </div>
+
+                    <div>
+                        <small>Days Remaining</small>
+                        {% if refill_days_remaining < 0 %}
+                            <strong>Due now</strong>
+                        {% elif refill_days_remaining == 0 %}
+                            <strong>Today</strong>
+                        {% else %}
+                            <strong>{{ refill_days_remaining }} days</strong>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="dash-progress-bar">
+                <div class="dash-progress-fill" style="width: {{ refill_progress }}%;"></div>
+            </div>
+
+            <small>Based on your delivered LPG order history.</small>
+
+            <a href="{% url 'refill_recommendation' %}" class="dash-mini-link">
+                View AI Refill Details
+            </a>
+        </div>
+    </div>
+{% include "customer/consumption_widget.html" %}
+
+<div class="dash-stat-grid">
+
+        <div class="dash-stat-widget">
+            <div class="dash-widget-icon">
+                <img src="{% static 'images/icon-total-orders.png' %}" alt="Total Orders">
+            </div>
+            <span>Total Orders</span>
+            <h2>{{ total_orders }}</h2>
+            <p>All LPG orders submitted by you.</p>
+        </div>
+
+        <div class="dash-stat-widget">
+            <div class="dash-widget-icon">
+                <img src="{% static 'images/icon-active-orders.png' %}" alt="Active Orders">
+            </div>
+            <span>Active Orders</span>
+            <h2>{{ active_orders }}</h2>
+            <p>Orders currently in progress.</p>
+        </div>
+
+        <div class="dash-stat-widget">
+            <div class="dash-widget-icon">
+                <img src="{% static 'images/icon-delivered-orders.png' %}" alt="Delivered Orders">
+            </div>
+            <span>Delivered Orders</span>
+            <h2>{{ delivered_orders }}</h2>
+            <p>Successfully completed orders.</p>
+        </div>
+
+        <div class="dash-stat-widget">
+            <div class="dash-widget-icon">
+                <img src="{% static 'images/icon-cart-items.png' %}" alt="Cart Items">
+            </div>
+            <span>Cart Items</span>
+            <h2>{{ cart_count }}</h2>
+            <p>Items waiting in your cart.</p>
+        </div>
+
+    </div>
+
+    <div class="dash-main-grid">
+
+        <div class="dash-panel">
+            <div class="dash-panel-header">
+                <div>
+                    <span class="hero-pill light-pill">Latest Order</span>
+                    <h2>Current Order Status</h2>
+                </div>
+
+                <a href="{% url 'order_tracking' %}" class="dash-panel-link">Track</a>
+            </div>
+
+            {% if latest_order %}
+                <div class="dash-order-summary">
+                    <div>
+                        <span>Order ID</span>
+                        <strong>#{{ latest_order.id }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Status</span>
+                        <strong>{{ latest_order.get_current_status_display }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Total</span>
+                        <strong>RM {{ latest_order.total_amount }}</strong>
+                    </div>
+                </div>
+
+                <div class="dash-status-flow">
+                    <div class="dash-status-step active">
+                        <span>1</span>
+                        <p>Received</p>
+                    </div>
+
+                    <div class="dash-status-line"></div>
+
+                    <div class="dash-status-step">
+                        <span>2</span>
+                        <p>Processing</p>
+                    </div>
+
+                    <div class="dash-status-line"></div>
+
+                    <div class="dash-status-step">
+                        <span>3</span>
+                        <p>Delivery</p>
+                    </div>
+
+                    <div class="dash-status-line"></div>
+
+                    <div class="dash-status-step">
+                        <span>4</span>
+                        <p>Delivered</p>
+                    </div>
+                </div>
+
+                <div class="dash-address-box">
+                    <span>Delivery Address</span>
+                    <p>{{ latest_order.delivery_address|default:"No delivery address provided" }}</p>
+                </div>
+
+                <div class="dash-hero-buttons">
+                    <a href="{% url 'order_receipt' latest_order.id %}" class="btn btn-secondary">
+                        View Receipt
+                    </a>
+
+                    <a href="{% url 'order_tracking' %}" class="btn outline-btn">
+                        Track Order
+                    </a>
+                </div>
+            {% else %}
+                <div class="dash-empty-box">
+                    <h3>No order yet</h3>
+                    <p>You have not placed any LPG order yet.</p>
+                    <a href="{% url 'product_list' %}" class="btn btn-secondary">Browse LPG Products</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="dash-panel">
+            <span class="hero-pill light-pill">Quick Access</span>
+            <h2>Customer Widgets</h2>
+
+            <div class="dash-action-list">
+                <a href="{% url 'product_list' %}">
+                    <strong>Order LPG</strong>
+                    <span>Browse available LPG cylinders.</span>
+                </a>
+
+                <a href="{% url 'view_cart' %}">
+                    <strong>Cart Management</strong>
+                    <span>Edit quantity, remove items, or checkout.</span>
+                </a>
+
+                <a href="{% url 'refill_recommendation' %}">
+                    <strong>AI Refill Recommendation</strong>
+                    <span>View predicted refill date and usage interval.</span>
+                </a>
+
+                <a href="{% url 'notification_history' %}">
+                    <strong>Notifications</strong>
+                    <span>View order status updates and reminders.</span>
+                </a>
+
+                <a href="{% url 'order_tracking' %}">
+                    <strong>Track Delivery</strong>
+                    <span>View latest order movement.</span>
+                </a>
+
+                <a href="{% url 'order_history' %}">
+                    <strong>Order History</strong>
+                    <span>Review previous LPG purchases.</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="dash-panel dash-recent-panel">
+        <div class="dash-panel-header">
+            <div>
+                <span class="hero-pill light-pill">Recent Orders</span>
+                <h2>Latest Activity</h2>
+            </div>
+
+            <a href="{% url 'order_history' %}" class="dash-panel-link">View All</a>
+        </div>
+
+        {% if orders %}
+            <div class="dash-table">
+                <div class="dash-table-head">
+                    <span>Order ID</span>
+                    <span>Status</span>
+                    <span>Total</span>
+                    <span>Action</span>
+                </div>
+
+                {% for order in orders %}
+                    <div class="dash-table-row">
+                        <span>#{{ order.id }}</span>
+                        <span>{{ order.get_current_status_display }}</span>
+                        <span>RM {{ order.total_amount }}</span>
+                        <a href="{% url 'order_receipt' order.id %}">Receipt</a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="dash-empty-box">
+                <h3>No recent activity</h3>
+                <p>Your recent LPG orders will appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+
+{% endblock %}

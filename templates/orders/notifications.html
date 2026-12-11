@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="notifications-page">
+
+    <div class="notifications-hero">
+        <div>
+            <span class="hero-pill light-pill">Notification Center</span>
+            <h1>Your Updates</h1>
+            <p>
+                View your LPG order status updates and system notifications in one place.
+            </p>
+        </div>
+
+        <a href="{% url 'customer_dashboard' %}" class="btn outline-btn">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if notifications %}
+
+        <div class="notifications-layout">
+
+            {% for notification in notifications %}
+
+                <div class="notification-card">
+
+                    <div class="notification-icon">
+                        {% if notification.status_name == 'RECEIVED' %}
+                            01
+                        {% elif notification.status_name == 'PROCESSING' %}
+                            02
+                        {% elif notification.status_name == 'OUT_FOR_DELIVERY' %}
+                            03
+                        {% elif notification.status_name == 'DELIVERED SUCCESSFULLY' %}
+                            04
+                        {% else %}
+                            AI
+                        {% endif %}
+                    </div>
+
+                    <div class="notification-content">
+                        <div class="notification-top">
+                            <h2>
+                                Order #{{ notification.order.id }}
+                            </h2>
+
+                            <span>
+                                {{ notification.updated_at|date:"M d, Y, h:i A" }}
+                            </span>
+                        </div>
+
+                        <div class="notification-status">
+                            {{ notification.status_name }}
+                        </div>
+
+                        <p>
+                            {% if notification.remarks %}
+                                {{ notification.remarks }}
+                            {% else %}
+                                Your order status has been updated.
+                            {% endif %}
+                        </p>
+
+                        <div class="notification-actions">
+                            <a href="{% url 'order_receipt' notification.order.id %}" class="btn btn-secondary">
+                                View Receipt
+                            </a>
+
+                            <a href="{% url 'order_tracking' %}" class="btn outline-btn">
+                                Track Order
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-product-card">
+            <h2>No Notifications Yet</h2>
+            <p>
+                Your order updates and refill reminders will appear here.
+            </p>
+
+            <a href="{% url 'product_list' %}" class="btn btn-secondary">
+                Order LPG Now
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

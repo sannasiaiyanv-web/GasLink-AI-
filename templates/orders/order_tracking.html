@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="tracking-page">
+
+    <div id="liveOrderNotice" class="live-order-notice">
+        <strong>Live Update Received</strong>
+        <p id="liveOrderNoticeText">Order status has been updated.</p>
+    </div>
+
+    <div class="tracking-hero">
+        <span class="hero-pill light-pill">Real-Time Order Tracking</span>
+        <h1>Track Your LPG Order</h1>
+        <p>
+            View your latest LPG order status, delivery progress, payment method,
+            and real-time supplier updates without refreshing the page.
+        </p>
+    </div>
+
+    {% if orders %}
+        <div class="tracking-list">
+
+            {% for order in orders %}
+                <div class="tracking-card" data-order-card="{{ order.id }}">
+
+                    <div class="tracking-card-header">
+                        <div>
+                            <span class="tracking-label">Order ID</span>
+                            <h2>#{{ order.id }}</h2>
+                        </div>
+
+                        <div class="tracking-status-badge" id="statusBadge-{{ order.id }}">
+                            {{ order.get_current_status_display }}
+                        </div>
+                    </div>
+
+                    <div class="tracking-info-grid">
+                        <div>
+                            <span>Total Amount</span>
+                            <strong>RM {{ order.total_amount }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Current Status</span>
+                            <strong id="statusText-{{ order.id }}">
+                                {{ order.get_current_status_display }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Payment Method</span>
+                            <strong>{{ order.get_payment_method_display }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Payment Status</span>
+                            <strong id="paymentStatusText-{{ order.id }}">
+                                {{ order.get_payment_status_display }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Delivery Address</span>
+                            <strong>{{ order.delivery_address|default:"No address provided" }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="tracking-live-remarks" id="remarksBox-{{ order.id }}">
+                        <span>Latest Supplier Remarks</span>
+                        <p id="remarksText-{{ order.id }}">Waiting for supplier update.</p>
+                    </div>
+
+                    <div class="tracking-progress" id="progress-{{ order.id }}" data-current-status="{{ order.current_status }}">
+
+                        <div class="tracking-step" data-step="RECEIVED">
+                            <div class="tracking-icon-box">
+                                <img src="{% static 'images/icon-order-received.png' %}" alt="Order Received">
+                            </div>
+                            <h3>Received</h3>
+                            <p>Order submitted</p>
+                        </div>
+
+                        <div class="tracking-line" data-line="PROCESSING"></div>
+
+                        <div class="tracking-step" data-step="PROCESSING">
+                            <div class="tracking-icon-box">
+                                <img src="{% static 'images/icon-order-processing.png' %}" alt="Processing">
+                            </div>
+                            <h3>Processing</h3>
+                            <p>Supplier preparing</p>
+                        </div>
+
+                        <div class="tracking-line" data-line="OUT_FOR_DELIVERY"></div>
+
+                        <div class="tracking-step" data-step="OUT_FOR_DELIVERY">
+                            <div class="tracking-icon-box">
+                                <img src="{% static 'images/icon-out-for-delivery.png' %}" alt="Out for Delivery">
+                            </div>
+                            <h3>Out for Delivery</h3>
+                            <p>On the way</p>
+                        </div>
+
+                        <div class="tracking-line" data-line="DELIVERED"></div>
+
+                        <div class="tracking-step" data-step="DELIVERED">
+                            <div class="tracking-icon-box">
+                                <img src="{% static 'images/icon-order-delivered.png' %}" alt="Delivered">
+                            </div>
+                            <h3>Delivered</h3>
+                            <p>Order completed</p>
+                        </div>
+
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-product-card">
+            <h2>No Orders Found</h2>
+            <p>You have not placed any LPG order yet.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary">Order LPG Now</a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+<script>
+    const statusRank = {
+        "RECEIVED": 1,
+        "PROCESSING": 2,
+        "OUT_FOR_DELIVERY": 3,
+        "DELIVERED": 4
+    };
+
+    function updateProgress(orderId, status) {
+        const progressBox = document.getElementById(`progress-${orderId}`);
+
+        if (!progressBox) {
+            return;
+        }
+
+        progressBox.dataset.currentStatus = status;
+
+        const currentRank = statusRank[status] || 1;
+
+        progressBox.querySelectorAll(".tracking-step").forEach(step => {
+            const stepStatus = step.dataset.step;
+            const stepRank = statusRank[stepStatus] || 1;
+
+            if (stepRank <= currentRank) {
+                step.classList.add("active");
+            } else {
+                step.classList.remove("active");
+            }
+        });
+
+        progressBox.querySelectorAll(".tracking-line").forEach(line => {
+            const lineStatus = line.dataset.line;
+            const lineRank = statusRank[lineStatus] || 1;
+
+            if (lineRank <= currentRank) {
+                line.classList.add("active-line");
+            } else {
+                line.classList.remove("active-line");
+            }
+        });
+    }
+
+    function initializeProgressBars() {
+        document.querySelectorAll(".tracking-progress").forEach(progressBox => {
+            const orderId = progressBox.id.replace("progress-", "");
+            const currentStatus = progressBox.dataset.currentStatus;
+            updateProgress(orderId, currentStatus);
+        });
+    }
+
+    function showLiveNotice(orderId, statusDisplay, remarks) {
+        const notice = document.getElementById("liveOrderNotice");
+        const noticeText = document.getElementById("liveOrderNoticeText");
+
+        noticeText.innerText = `Order #${orderId} updated to ${statusDisplay}. ${remarks || ""}`;
+        notice.classList.add("show");
+
+        setTimeout(() => {
+            notice.classList.remove("show");
+        }, 6000);
+    }
+
+    function connectOrderSocket() {
+        const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+        const socketUrl = `${protocol}://${window.location.host}/ws/orders/`;
+
+        const orderSocket = new WebSocket(socketUrl);
+
+        orderSocket.onopen = function () {
+            console.log("SmartLPG real-time order tracking connected.");
+        };
+
+        orderSocket.onmessage = function (event) {
+            const data = JSON.parse(event.data);
+            const orderId = data.order_id;
+
+            const statusBadge = document.getElementById(`statusBadge-${orderId}`);
+            const statusText = document.getElementById(`statusText-${orderId}`);
+            const paymentStatusText = document.getElementById(`paymentStatusText-${orderId}`);
+            const remarksText = document.getElementById(`remarksText-${orderId}`);
+            const remarksBox = document.getElementById(`remarksBox-${orderId}`);
+
+            if (statusBadge) {
+                statusBadge.innerText = data.status_display;
+            }
+
+            if (statusText) {
+                statusText.innerText = data.status_display;
+            }
+
+            if (paymentStatusText) {
+                paymentStatusText.innerText = data.payment_status_display;
+            }
+
+            if (remarksText) {
+                remarksText.innerText = data.remarks || "No remarks provided.";
+            }
+
+            if (remarksBox) {
+                remarksBox.classList.add("live-updated");
+            }
+
+            updateProgress(orderId, data.status);
+            showLiveNotice(orderId, data.status_display, data.remarks);
+        };
+
+        orderSocket.onclose = function () {
+            console.log("SmartLPG real-time order tracking disconnected. Reconnecting...");
+            setTimeout(connectOrderSocket, 3000);
+        };
+    }
+
+    initializeProgressBars();
+    connectOrderSocket();
+</script>
+
+{% endblock %}

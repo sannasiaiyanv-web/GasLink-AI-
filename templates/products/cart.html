@@ -1,0 +1,278 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="cart-page-wrapper">
+
+    <!-- CART HEADER -->
+    <div class="cart-hero">
+
+        <span class="hero-pill light-pill">Your Cart</span>
+
+        <h1>LPG Order Cart</h1>
+
+        <p>
+            Edit quantity, remove items, select your payment method
+            and confirm your LPG order.
+        </p>
+
+    </div>
+
+
+    {% if cart_items %}
+
+        <!-- CART PRODUCTS -->
+        <div class="cart-list">
+
+            {% for item in cart_items %}
+
+                <div class="cart-item-card">
+
+                    <!-- PRODUCT IMAGE -->
+                    <div class="cart-item-image">
+
+                        {% if "12" in item.product.cylinder_type %}
+                            <img src="{% static 'images/lpg-12kg.png' %}" alt="12kg LPG Cylinder">
+
+                        {% elif "14" in item.product.cylinder_type %}
+                            <img src="{% static 'images/lpg-14kg.png' %}" alt="14kg LPG Cylinder">
+
+                        {% elif "50" in item.product.cylinder_type %}
+                            <img src="{% static 'images/lpg-50kg.png' %}" alt="50kg LPG Cylinder">
+
+                        {% else %}
+                            <img src="{% static 'images/home-lpg.png' %}" alt="LPG Cylinder">
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- PRODUCT DETAILS -->
+                    <div class="cart-item-info">
+
+                        <h2>{{ item.product.cylinder_type }}</h2>
+
+                        <p>
+                            Unit Price:
+                            <strong>RM {{ item.product.price }}</strong>
+                        </p>
+
+                        <p>
+                            Subtotal:
+                            <strong>RM {{ item.subtotal }}</strong>
+                        </p>
+
+                        <p>
+                            Available Stock:
+                            <strong>{{ item.product.stock_quantity }}</strong>
+                        </p>
+
+
+                        <!-- PRODUCT AVAILABILITY -->
+                        {% if item.product.availability and item.product.stock_quantity > 0 %}
+
+                            <p class="green-text">
+                                Available
+                            </p>
+
+                        {% else %}
+
+                            <p class="red-text">
+                                Currently Unavailable
+                            </p>
+
+                        {% endif %}
+
+
+                        <!-- UPDATE QUANTITY -->
+                        <form
+                            method="post"
+                            action="{% url 'update_cart_item' item.product.id %}"
+                            class="cart-update-form"
+                        >
+
+                            {% csrf_token %}
+
+                            <label for="quantity-{{ item.product.id }}">
+                                Quantity
+                            </label>
+
+                            <input
+                                type="number"
+                                id="quantity-{{ item.product.id }}"
+                                name="quantity"
+                                value="{{ item.quantity }}"
+                                min="1"
+                                max="{{ item.product.stock_quantity }}"
+                                required
+                                {% if not item.product.availability or item.product.stock_quantity <= 0 %}disabled{% endif %}
+                            >
+
+                            <button
+                                type="submit"
+                                class="btn cart-small-btn"
+                                {% if not item.product.availability or item.product.stock_quantity <= 0 %}disabled{% endif %}
+                            >
+                                Update
+                            </button>
+
+                        </form>
+
+
+                        <!-- REMOVE ITEM -->
+                        <a
+                            href="{% url 'remove_cart_item' item.product.id %}"
+                            class="btn outline-btn cart-remove-btn"
+                        >
+                            Remove
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- CART TOTAL -->
+        <div class="cart-summary-card">
+
+            <div>
+
+                <span>Total Amount</span>
+
+                <strong>RM {{ cart_total }}</strong>
+
+            </div>
+
+            <a
+                href="{% url 'product_list' %}"
+                class="btn outline-btn"
+            >
+                Continue Shopping
+            </a>
+
+        </div>
+
+
+        <!-- CHECKOUT SECTION -->
+        <div class="cart-checkout-card">
+
+            <h2>Checkout</h2>
+
+            <p>
+                Confirm your delivery address and select your preferred
+                payment method to complete your LPG order.
+            </p>
+
+
+            <form method="post" action="{% url 'checkout_cart' %}">
+
+                {% csrf_token %}
+
+
+                <!-- DELIVERY ADDRESS -->
+                <label for="delivery_address">
+                    Delivery Address
+                </label>
+
+                <textarea
+                    id="delivery_address"
+                    name="delivery_address"
+                    rows="4"
+                    placeholder="Enter your delivery address"
+                    required
+                >{{ saved_address }}</textarea>
+
+                <small class="field-help">
+                    This address is auto-filled from your saved profile
+                    address. You can edit it before checkout.
+                </small>
+
+
+                <!-- PAYMENT METHOD -->
+                <label for="payment_method">
+                    Payment Method
+                </label>
+
+                <select
+                    id="payment_method"
+                    name="payment_method"
+                    required
+                >
+
+                    <option value="COD">
+                        Cash on Delivery
+                    </option>
+
+                    <option value="ONLINE_BANKING">
+                        Online Payment - Billplz (Sandbox)
+                    </option>
+
+                </select>
+
+
+                <!-- SECURE PAYMENT INFORMATION -->
+                <div class="payment-note-box">
+
+                    <strong>
+                        🔒 Secure Payment Information
+                    </strong>
+
+                    <p>
+                        Cash on Delivery allows you to pay when your
+                        LPG cylinders arrive.
+                    </p>
+
+                    <p>
+                        Pay securely using Billplz. Sandbox testing only. No real money is charged.
+                    </p>
+
+                </div>
+
+
+                <!-- CONFIRM CART ORDER -->
+                <button
+                    type="submit"
+                    class="btn order-submit-btn cart-checkout-btn"
+                >
+                    Confirm Cart Order
+                </button>
+
+            </form>
+
+        </div>
+
+
+    {% else %}
+
+
+        <!-- EMPTY CART -->
+        <div class="empty-product-card">
+
+            <h2>Your cart is empty</h2>
+
+            <p>
+                No LPG cylinder has been added to your cart yet.
+            </p>
+
+            <a
+                href="{% url 'product_list' %}"
+                class="btn btn-secondary"
+            >
+                Browse Products
+            </a>
+
+        </div>
+
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

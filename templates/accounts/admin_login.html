@@ -1,0 +1,343 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .admin-auth-page {
+        padding: 45px 6%;
+    }
+
+    .admin-auth-card {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        max-width: 1300px;
+        min-height: 650px;
+        margin: auto;
+        border-radius: 28px;
+        overflow: hidden;
+        background: #0f172a;
+        border: 1px solid #334155;
+        color: #ffffff;
+    }
+
+    .admin-auth-left {
+        padding: 50px;
+        background: linear-gradient(135deg, #0b1220, #172554);
+    }
+
+    .admin-auth-left h1 {
+        color: #ffffff;
+        font-size: 42px;
+        margin: 25px 0;
+    }
+
+    .admin-auth-left p {
+        color: #cbd5e1;
+        line-height: 1.8;
+    }
+
+    .admin-access-pill {
+        display: inline-block;
+        padding: 10px 18px;
+        border: 1px solid #f6c64b;
+        border-radius: 30px;
+        color: #f6c64b;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 1.5px;
+    }
+
+    .admin-features {
+        display: grid;
+        gap: 14px;
+        margin-top: 30px;
+    }
+
+    .admin-feature {
+        padding: 20px;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.05);
+    }
+
+    .admin-feature strong {
+        display: block;
+        color: #f6c64b;
+        margin-bottom: 8px;
+    }
+
+    .admin-feature span {
+        color: #cbd5e1;
+        font-size: 14px;
+    }
+
+    .admin-auth-right {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        background: #111c30;
+    }
+
+    .admin-login-form {
+        width: 100%;
+        max-width: 440px;
+        padding: 35px;
+        box-sizing: border-box;
+        border: 1px solid #475569;
+        border-radius: 24px;
+        background: #1e293b;
+    }
+
+    .admin-shield {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 20px;
+        border-radius: 22px;
+        border: 1px solid #f6c64b;
+        background: rgba(246,198,75,0.08);
+        color: #f6c64b;
+    }
+
+    .admin-login-form h2 {
+        color: #ffffff;
+        text-align: center;
+        font-size: 30px;
+    }
+
+    .admin-subtitle {
+        color: #94a3b8;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .admin-login-form label {
+        display: block;
+        color: #e2e8f0;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .admin-login-form input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 15px;
+        margin-bottom: 22px;
+        border-radius: 12px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: #ffffff;
+    }
+
+    .admin-login-form input:focus {
+        outline: 1px solid #f6c64b;
+        border-color: #f6c64b;
+    }
+
+    .admin-submit {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 12px;
+        background: #f6c64b;
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+    }
+
+    .admin-submit:hover {
+        background: #ffda77;
+    }
+
+    .admin-login-error {
+        padding: 14px;
+        margin-bottom: 20px;
+        border: 1px solid #ef4444;
+        border-radius: 10px;
+        color: #fca5a5;
+        background: rgba(239,68,68,0.12);
+    }
+
+    .admin-security-note {
+        margin-top: 24px;
+        padding: 14px;
+        border-radius: 12px;
+        background: #111827;
+        color: #94a3b8;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .admin-footer {
+        margin-top: 25px;
+        text-align: center;
+    }
+
+    .admin-footer a {
+        color: #f6c64b;
+        text-decoration: none;
+    }
+
+    @media (max-width: 900px) {
+        .admin-auth-card {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-auth-left,
+        .admin-auth-right {
+            padding: 25px;
+        }
+
+        .admin-auth-left h1 {
+            font-size: 32px;
+        }
+    }
+</style>
+
+<section class="admin-auth-page">
+
+    <div class="admin-auth-card">
+
+        <div class="admin-auth-left">
+
+            <span class="admin-access-pill">
+                RESTRICTED ACCESS
+            </span>
+
+            <h1>GasLink AI Administration</h1>
+
+            <p>
+                Centralized management of LPG operations,
+                customer orders, inventory and business performance.
+            </p>
+
+            <div class="admin-features">
+
+                <div class="admin-feature">
+                    <strong>Order Management</strong>
+                    <span>
+                        Manage customer orders and delivery progress.
+                    </span>
+                </div>
+
+                <div class="admin-feature">
+                    <strong>Inventory Management</strong>
+                    <span>
+                        Monitor LPG cylinder stock and pricing.
+                    </span>
+                </div>
+
+                <div class="admin-feature">
+                    <strong>Payment Management</strong>
+                    <span>
+                        Review online payments and confirm COD payments.
+                    </span>
+                </div>
+
+                <div class="admin-feature">
+                    <strong>Business Reports & Analytics</strong>
+                    <span>
+                        Monitor sales and operational performance.
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="admin-auth-right">
+
+            <div class="admin-login-form">
+
+                <div class="admin-shield">
+                    <svg width="42" height="42"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </div>
+
+                <h2>Admin Login</h2>
+
+                <p class="admin-subtitle">
+                    Authorized personnel only
+                </p>
+
+                {% if form.errors %}
+                    <div class="admin-login-error">
+                        {{ form.non_field_errors }}
+
+                        {% if not form.non_field_errors %}
+                            Invalid login details. Please try again.
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <form method="post"
+                      action="{% url 'admin_login' %}">
+
+                    {% csrf_token %}
+
+                    <label for="id_username">
+                        Administrator Username
+                    </label>
+
+                    <input
+                        type="text"
+                        name="username"
+                        id="id_username"
+                        placeholder="Enter administrator username"
+                        autocomplete="username"
+                        value="{{ form.username.value|default_if_none:'' }}"
+                        required
+                    >
+
+                    <label for="id_password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="id_password"
+                        placeholder="Enter administrator password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button type="submit" class="admin-submit">
+                        Access Admin Dashboard
+                    </button>
+
+                </form>
+
+                <div class="admin-security-note">
+                    Restricted to authorized GasLink AI administrators.
+                </div>
+
+                <div class="admin-footer">
+                    <a href="{% url 'login' %}">
+                        Return to Customer Login
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

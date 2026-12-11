@@ -1,0 +1,631 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .report-filter-form {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto auto;
+        align-items: end;
+        gap: 14px;
+        margin: 24px 0;
+    }
+
+    .report-filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .report-filter-field label {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .report-filter-field input,
+    .report-filter-field select {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 13px;
+        border-radius: 12px;
+        border: 1px solid rgba(150, 130, 150, 0.45);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        color-scheme: light dark;
+    }
+
+    .report-filter-field input::placeholder {
+        color: inherit;
+        opacity: 0.6;
+    }
+
+    .report-filter-form .btn {
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .report-table-scroll {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 8px;
+    }
+
+    .report-table-scroll .reports-table {
+        min-width: 960px;
+    }
+
+    .report-table-scroll .reports-table-head,
+    .report-table-scroll .reports-table-row {
+        display: grid;
+        grid-template-columns:
+            0.65fr 1.25fr 1.2fr 1fr 1fr 1.1fr 0.8fr;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .report-table-scroll .reports-table-row > span {
+        overflow-wrap: anywhere;
+    }
+
+    .report-update-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        border-radius: 12px;
+        background: #f6c64b;
+        color: #21142f !important;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .report-update-btn:hover {
+        transform: translateY(-2px);
+        opacity: 0.9;
+    }
+
+    .report-result-count {
+        font-size: 14px;
+        opacity: 0.8;
+        margin-bottom: 16px;
+    }
+
+    .report-paid-label {
+        color: #16a34a;
+        font-weight: 700;
+    }
+
+    .report-pending-label {
+        color: #c28b18;
+        font-weight: 700;
+    }
+
+    @media (max-width: 1100px) {
+        .report-filter-form {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .report-filter-form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="reports-page">
+
+    <!-- REPORTS HEADER -->
+
+    <div class="reports-hero">
+        <div>
+            <span class="hero-pill light-pill">
+                Supplier Reports
+            </span>
+
+            <h1>Order & Sales Reports</h1>
+
+            <p>
+                Review LPG order performance, payment status,
+                delivery progress and manage customer orders
+                from one reporting dashboard.
+            </p>
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}"
+           class="btn outline-btn">
+            Back to Dashboard
+        </a>
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="reports-summary-grid">
+
+        <div class="reports-summary-card">
+            <span>Total Orders</span>
+            <h2>{{ total_orders }}</h2>
+            <p>All LPG orders recorded in the system.</p>
+        </div>
+
+        <div class="reports-summary-card">
+            <span>Total Order Value</span>
+            <h2>RM {{ total_sales|floatformat:2 }}</h2>
+            <p>Combined value of paid and unpaid orders.</p>
+        </div>
+
+        <div class="reports-summary-card">
+            <span>Paid Order Value</span>
+            <h2>RM {{ paid_sales|floatformat:2 }}</h2>
+            <p>Total value of orders marked as paid.</p>
+        </div>
+
+        <div class="reports-summary-card">
+            <span>Delivered Orders</span>
+            <h2>{{ delivered_orders }}</h2>
+            <p>Orders successfully delivered to customers.</p>
+        </div>
+
+        <div class="reports-summary-card">
+            <span>Pending Orders</span>
+            <h2>{{ pending_orders }}</h2>
+            <p>Orders not yet marked as delivered.</p>
+        </div>
+
+        <div class="reports-summary-card">
+            <span>Pending Payments</span>
+            <h2>{{ pending_payment_orders }}</h2>
+            <p>Orders awaiting payment confirmation.</p>
+        </div>
+
+    </div>
+
+
+    <!-- REPORT CHARTS -->
+
+    <div class="reports-chart-grid">
+
+        <div class="reports-panel">
+
+            <span class="hero-pill light-pill">
+                Delivery Status
+            </span>
+
+            <h2>Order Status Breakdown</h2>
+
+            <div class="report-status-list">
+
+                <div>
+                    <span>Received</span>
+                    <strong>{{ received_orders }}</strong>
+                </div>
+
+                <div>
+                    <span>Processing</span>
+                    <strong>{{ processing_orders }}</strong>
+                </div>
+
+                <div>
+                    <span>Out for Delivery</span>
+                    <strong>{{ out_for_delivery_orders }}</strong>
+                </div>
+
+                <div>
+                    <span>Delivered</span>
+                    <strong>{{ delivered_orders }}</strong>
+                </div>
+
+            </div>
+
+            <canvas id="orderStatusChart"></canvas>
+
+        </div>
+
+        <div class="reports-panel">
+
+            <span class="hero-pill light-pill">
+                Payment Status
+            </span>
+
+            <h2>Payment Summary</h2>
+
+            <div class="report-status-list">
+
+                <div>
+                    <span>Paid Orders</span>
+                    <strong>{{ paid_orders }}</strong>
+                </div>
+
+                <div>
+                    <span>Pending Payment</span>
+                    <strong>{{ pending_payment_orders }}</strong>
+                </div>
+
+            </div>
+
+            <canvas id="paymentStatusChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- ORDER MANAGEMENT -->
+
+    <div class="reports-panel reports-table-panel">
+
+        <div class="reports-panel-header">
+
+            <div>
+                <span class="hero-pill light-pill">
+                    Order Management
+                </span>
+
+                <h2>Detailed Order Report</h2>
+
+                <p>
+                    Search, filter and manage all customer orders.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTERS -->
+
+        <form method="get" class="report-filter-form">
+
+            <div class="report-filter-field">
+
+                <label for="report-search">
+                    Search Orders
+                </label>
+
+                <input
+                    type="search"
+                    id="report-search"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Order ID or customer username"
+                    maxlength="150"
+                >
+
+            </div>
+
+            <div class="report-filter-field">
+
+                <label for="delivery-status">
+                    Delivery Status
+                </label>
+
+                <select
+                    id="delivery-status"
+                    name="delivery_status"
+                >
+
+                    <option value="">All Statuses</option>
+
+                    <option value="RECEIVED"
+                        {% if delivery_status == "RECEIVED" %}selected{% endif %}>
+                        Order Received
+                    </option>
+
+                    <option value="PROCESSING"
+                        {% if delivery_status == "PROCESSING" %}selected{% endif %}>
+                        Processing
+                    </option>
+
+                    <option value="OUT_FOR_DELIVERY"
+                        {% if delivery_status == "OUT_FOR_DELIVERY" %}selected{% endif %}>
+                        Out for Delivery
+                    </option>
+
+                    <option value="DELIVERED"
+                        {% if delivery_status == "DELIVERED" %}selected{% endif %}>
+                        Delivered
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="report-filter-field">
+
+                <label for="payment-status">
+                    Payment Status
+                </label>
+
+                <select
+                    id="payment-status"
+                    name="payment_status"
+                >
+
+                    <option value="">
+                        All Payments
+                    </option>
+
+                    <option value="PAID"
+                        {% if payment_status == "PAID" %}selected{% endif %}>
+                        Paid
+                    </option>
+
+                    <option value="PENDING"
+                        {% if payment_status == "PENDING" %}selected{% endif %}>
+                        Pending
+                    </option>
+
+                </select>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-secondary">
+                Search
+            </button>
+
+            <a href="?"
+               class="btn outline-btn">
+                Reset
+            </a>
+
+        </form>
+
+
+        <!-- RESULT COUNT -->
+
+        <p class="report-result-count">
+            Showing {{ filtered_count }} of {{ total_orders }} orders.
+        </p>
+
+
+        <!-- ORDER TABLE -->
+
+        {% if orders %}
+
+            <div class="report-table-scroll">
+
+                <div class="reports-table">
+
+                    <div class="reports-table-head">
+
+                        <span>Order</span>
+                        <span>Customer</span>
+                        <span>Status</span>
+                        <span>Payment</span>
+                        <span>Total</span>
+                        <span>Date</span>
+                        <span>Action</span>
+
+                    </div>
+
+                    {% for order in orders %}
+
+                        <div class="reports-table-row">
+
+                            <span>
+                                #{{ order.id }}
+                            </span>
+
+                            <span>
+                                {{ order.customer.username }}
+                            </span>
+
+                            <span>
+                                {{ order.get_current_status_display }}
+                            </span>
+
+                            <span>
+
+                                {% if order.payment_status == "PAID" %}
+
+                                    <strong class="report-paid-label">
+                                        Paid
+                                    </strong>
+
+                                {% elif order.payment_status == "PENDING" %}
+
+                                    <strong class="report-pending-label">
+                                        Pending
+                                    </strong>
+
+                                {% else %}
+
+                                    {{ order.get_payment_status_display }}
+
+                                {% endif %}
+
+                            </span>
+
+                            <span>
+                                RM {{ order.total_amount|floatformat:2 }}
+                            </span>
+
+                            <span>
+                                {{ order.order_date|date:"M d, Y" }}
+                            </span>
+
+                            <span>
+
+                                <a href="{% url 'update_order_status' order.id %}"
+                                   class="report-update-btn">
+
+                                    Update
+
+                                </a>
+
+                            </span>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="dash-empty-box">
+
+                <h3>No orders found</h3>
+
+                <p>
+                    No customer orders match your search or filters.
+                </p>
+
+                <a href="?" class="btn btn-secondary">
+                    Clear Filters
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- CHART CONFIGURATION -->
+
+<script>
+
+    if (typeof Chart !== "undefined") {
+
+        const orderStatusCtx =
+            document.getElementById("orderStatusChart");
+
+        const paymentStatusCtx =
+            document.getElementById("paymentStatusChart");
+
+        const chartTextColor = getComputedStyle(
+            document.querySelector(".reports-panel")
+        ).color;
+
+        if (orderStatusCtx) {
+
+            new Chart(orderStatusCtx, {
+
+                type: "doughnut",
+
+                data: {
+
+                    labels: [
+                        "Received",
+                        "Processing",
+                        "Out for Delivery",
+                        "Delivered"
+                    ],
+
+                    datasets: [{
+
+                        data: [
+                            {{ received_orders|default:0 }},
+                            {{ processing_orders|default:0 }},
+                            {{ out_for_delivery_orders|default:0 }},
+                            {{ delivered_orders|default:0 }}
+                        ],
+
+                        backgroundColor: [
+                            "#f6c64b",
+                            "#60a5fa",
+                            "#a78bfa",
+                            "#22c55e"
+                        ],
+
+                        borderWidth: 0
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    plugins: {
+
+                        legend: {
+
+                            position: "bottom",
+
+                            labels: {
+                                color: chartTextColor
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+        if (paymentStatusCtx) {
+
+            new Chart(paymentStatusCtx, {
+
+                type: "doughnut",
+
+                data: {
+
+                    labels: [
+                        "Paid",
+                        "Pending"
+                    ],
+
+                    datasets: [{
+
+                        data: [
+                            {{ paid_orders|default:0 }},
+                            {{ pending_payment_orders|default:0 }}
+                        ],
+
+                        backgroundColor: [
+                            "#22c55e",
+                            "#f6c64b"
+                        ],
+
+                        borderWidth: 0
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    plugins: {
+
+                        legend: {
+
+                            position: "bottom",
+
+                            labels: {
+                                color: chartTextColor
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+    }
+
+</script>
+
+{% endblock %}

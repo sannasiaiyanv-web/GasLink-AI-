@@ -1,0 +1,495 @@
+
+/* =====================================================
+   GASLINK AI — MOBILE RESPONSIVE DESIGN
+   ===================================================== */
+
+.gl-mobile-toggle {
+    display: none;
+}
+
+
+/* =====================================================
+   1. MOBILE NAVIGATION
+   ===================================================== */
+
+@media (max-width: 950px) {
+
+    .premium-site-header {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        z-index: 999;
+    }
+
+    .top-nav-row {
+        display: grid !important;
+        grid-template-columns: 48px minmax(0, 1fr) auto !important;
+        gap: 12px;
+        min-height: 72px;
+        padding: 12px 16px !important;
+    }
+
+    .organised-logo {
+        width: 48px !important;
+        height: 48px !important;
+        border-radius: 14px !important;
+    }
+
+    .top-brand-title {
+        min-width: 0;
+    }
+
+    .top-brand-title span {
+        font-size: 21px !important;
+    }
+
+    .top-brand-title small {
+        font-size: 9px !important;
+        letter-spacing: .5px;
+    }
+
+    .gl-mobile-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid rgba(245,197,66,.4);
+        background: rgba(255,255,255,.08);
+        color: #f5c542;
+        cursor: pointer;
+        font-size: 25px;
+        padding: 0;
+    }
+
+    .top-nav-actions,
+    .nav-pill-row {
+        display: none !important;
+    }
+
+    .premium-site-header.gl-menu-open .top-nav-actions,
+    .premium-site-header.gl-menu-open .nav-pill-row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 10px;
+    }
+
+    .premium-site-header.gl-menu-open {
+        max-height: 85dvh;
+        overflow-y: auto;
+    }
+
+    .top-nav-actions {
+        grid-column: 1 / -1;
+        padding-top: 10px;
+    }
+
+    .nav-pill-row {
+        padding: 10px 16px 18px !important;
+    }
+
+    .nav-action-btn,
+    .nav-pill-row a {
+        width: 100% !important;
+        min-width: 0;
+        min-height: 44px;
+        padding: 10px !important;
+        text-align: center;
+        font-size: 13px;
+        white-space: normal;
+    }
+
+    .logout-form,
+    .logout-form button {
+        width: 100%;
+    }
+}
+
+
+/* =====================================================
+   2. MOBILE PAGE LAYOUT
+   ===================================================== */
+
+@media (max-width: 768px) {
+
+    .container {
+        width: calc(100% - 24px) !important;
+        max-width: 100% !important;
+        margin: 16px auto !important;
+        padding: 0 0 30px !important;
+        min-width: 0;
+    }
+
+    .container > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .container h1 {
+        font-size: clamp(27px, 7vw, 36px) !important;
+        line-height: 1.2 !important;
+        overflow-wrap: anywhere;
+    }
+
+    .container h2 {
+        font-size: 24px !important;
+        overflow-wrap: anywhere;
+    }
+
+    .container h3 {
+        overflow-wrap: anywhere;
+    }
+
+    .container p {
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    img {
+        max-width: 100%;
+    }
+
+    .container .btn {
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    input,
+    textarea,
+    select {
+        min-width: 0;
+        max-width: 100%;
+        font-size: 16px !important;
+    }
+
+
+    /* =================================================
+       3. HOMEPAGE HERO
+       ================================================= */
+
+    .hero-bg-section {
+        min-height: 0 !important;
+        border-radius: 24px !important;
+    }
+
+    .hero-inner {
+        display: grid !important;
+        grid-template-columns: minmax(0,1fr) !important;
+        min-height: 0 !important;
+        padding: 24px 18px !important;
+        gap: 24px !important;
+    }
+
+    .hero-copy,
+    .hero-image-wrap {
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .hero-copy h1 {
+        margin: 14px 0 !important;
+    }
+
+    .hero-copy p {
+        width: 100%;
+        max-width: 100%;
+        font-size: 15px !important;
+        line-height: 1.65 !important;
+        white-space: normal !important;
+    }
+
+    .hero-pill {
+        max-width: 100%;
+        white-space: normal;
+        font-size: 11px;
+    }
+
+    .hero-actions {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        gap: 12px !important;
+        margin: 22px 0 !important;
+    }
+
+    .hero-actions .btn {
+        width: 100% !important;
+        min-height: 46px;
+        padding: 14px !important;
+    }
+
+    .hero-live-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 16px !important;
+        animation: none;
+    }
+
+    .premium-stats {
+        grid-template-columns: minmax(0,1fr) !important;
+        gap: 12px;
+    }
+
+    .premium-stats div {
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .gaslink-hero-mascot {
+        width: 100% !important;
+        max-width: 280px !important;
+        height: 280px !important;
+    }
+
+    .gaslink-mascot-image {
+        height: 250px !important;
+        width: 100% !important;
+        object-fit: contain !important;
+    }
+
+    .floating-image-card {
+        width: 100% !important;
+        margin: auto !important;
+    }
+
+    .hero-image-wrap .floating-image-card img {
+        height: 250px !important;
+        object-fit: contain !important;
+    }
+
+
+    /* =================================================
+       4. RESPONSIVE GRIDS
+       ================================================= */
+
+    .bento-grid,
+    .safety-layout,
+    .safety-grid,
+    .safety-grid-compact,
+    .workflow-grid,
+    .product-grid-modern,
+    .auth-card,
+    .register-auth-card,
+    .order-layout,
+    .order-info-grid,
+    .cart-item-card,
+    .dash-hero-card,
+    .dash-main-grid,
+    .dash-order-summary,
+    .customer-pro-hero,
+    .customer-pro-grid,
+    .admin-main-grid,
+    .inventory-grid,
+    .inventory-card,
+    .tracking-info-grid,
+    .history-info-grid,
+    .profile-layout,
+    .profile-form-grid,
+    .receipt-info-grid,
+    .gl-consumption-grid,
+    .gl-forecast-main,
+    .gl-advisor-grid {
+        grid-template-columns: minmax(0,1fr) !important;
+        gap: 16px !important;
+    }
+
+    .dash-stat-grid,
+    .gl-forecast-metrics,
+    .gl-advisor-health {
+        grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+        gap: 12px !important;
+    }
+
+    .container div,
+    .container section,
+    .container article {
+        min-width: 0;
+    }
+
+
+    /* =================================================
+       5. DASHBOARD CARDS AND FORMS
+       ================================================= */
+
+    .dash-hero-card,
+    .dash-mini-widget,
+    .dash-panel,
+    .dash-stat-widget,
+    .admin-hero,
+    .admin-panel,
+    .product-hero,
+    .product-card-modern,
+    .order-product-preview,
+    .order-form-card,
+    .cart-checkout-card,
+    .tracking-hero,
+    .tracking-card,
+    .history-hero,
+    .history-card,
+    .profile-hero,
+    .profile-card,
+    .receipt-hero,
+    .receipt-card,
+    .notifications-hero,
+    .notification-card,
+    .gl-consumption,
+    .gl-consumption-card,
+    .gl-forecast,
+    .gl-forecast-card,
+    .gl-advisor,
+    .gl-advisor-card {
+        padding: 18px !important;
+        border-radius: 20px !important;
+        max-width: 100%;
+    }
+
+    .dash-hero-buttons,
+    .dashboard-hero-actions,
+    .customer-pro-actions,
+    .history-card-actions,
+    .receipt-actions {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    .dash-panel-header,
+    .panel-title-row,
+    .admin-hero,
+    .inventory-card-header,
+    .receipt-hero {
+        flex-wrap: wrap !important;
+    }
+
+    .auth-page,
+    .register-page {
+        min-height: 0 !important;
+        padding: 10px 0 !important;
+    }
+
+    .auth-card {
+        min-height: 0 !important;
+        border-radius: 24px;
+    }
+
+    .auth-left,
+    .register-auth-left,
+    .auth-right,
+    .register-page .auth-right {
+        padding: 24px 18px !important;
+    }
+
+    .auth-form-box {
+        width: 100%;
+        padding: 20px !important;
+        border-radius: 20px;
+    }
+
+    .quantity-control {
+        grid-template-columns: 44px minmax(0,1fr) 44px !important;
+        gap: 8px;
+    }
+
+
+    /* =================================================
+       6. TABLES AND FORECAST CHARTS
+       ================================================= */
+
+    .gl-forecast-table-wrap,
+    .reports-table-panel,
+    .dash-table,
+    .recent-order-table {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .container table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .container canvas {
+        max-width: 100% !important;
+    }
+
+    .gl-forecast-table {
+        display: table !important;
+        min-width: 750px !important;
+    }
+
+    .gl-demand-row {
+        grid-template-columns: 55px minmax(0,1fr) 24px !important;
+        gap: 8px !important;
+    }
+
+
+    /* =================================================
+       7. FLOATING AI ASSISTANT
+       ================================================= */
+
+    .gl-ai-widget {
+        right: 12px !important;
+        bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    }
+
+    .gl-ai-widget .gl-ai-launcher.gl-ai-robot-launcher {
+        width: 64px !important;
+        height: 64px !important;
+        min-width: 64px !important;
+    }
+
+    .gl-ai-widget .gl-ai-robot-launcher .gl-ai-robot-icon {
+        width: 80px !important;
+        height: 80px !important;
+        min-width: 80px !important;
+    }
+
+    .gl-ai-widget .gl-ai-panel {
+        right: 10px !important;
+        bottom: calc(90px + env(safe-area-inset-bottom)) !important;
+        width: calc(100vw - 20px) !important;
+        max-width: calc(100vw - 20px) !important;
+        height: calc(100dvh - 125px) !important;
+        max-height: 580px !important;
+    }
+
+    #glAiLauncher::before,
+    #glAiLauncher::after {
+        display: none;
+    }
+}
+
+
+/* =====================================================
+   8. SMALL PHONE SCREENS
+   ===================================================== */
+
+@media (max-width: 380px) {
+
+    .top-brand-title span {
+        font-size: 18px !important;
+    }
+
+    .top-brand-title small {
+        font-size: 8px !important;
+    }
+
+    .dash-stat-grid,
+    .gl-forecast-metrics,
+    .gl-advisor-values,
+    .gl-reminder-grid {
+        grid-template-columns: minmax(0,1fr) !important;
+    }
+
+    .hero-inner {
+        padding: 20px 14px !important;
+    }
+}

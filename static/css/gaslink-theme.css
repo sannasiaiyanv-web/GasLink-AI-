@@ -1,0 +1,573 @@
+/* GASLINK AI THEME ADD-ON
+   Load AFTER your existing /static/css/style.css.
+   Dark is the current website design. Light uses scoped overrides.
+   Do not invert the whole page: photos and product images keep their colors.
+*/
+:root {
+  --gl-light-bg: #f8f6fc;
+  --gl-light-surface: #fffefe;
+  --gl-light-surface-soft: #f1eaf7;
+  --gl-light-text: #281d37;
+  --gl-light-muted: #665775;
+  --gl-light-border: #ded4e8;
+  --gl-light-gold: #f6bf38;
+}
+
+.gl-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 1px solid rgba(246, 191, 56, 0.50);
+  border-radius: 14px;
+  padding: 9px 14px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff7e9;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.gl-theme-toggle:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.18); }
+.gl-theme-toggle:focus-visible { outline: 3px solid #e7ad34; outline-offset: 3px; }
+.gl-theme-toggle-icon { font-size: 19px; line-height: 1; }
+.gl-theme-toggle-floating { position: fixed; z-index: 11000; top: 16px; right: 16px; background: #392047; }
+
+/* Background and typography */
+html[data-theme="light"] body {
+  background: var(--gl-light-bg) !important;
+  color: var(--gl-light-text) !important;
+}
+html[data-theme="light"] .container { color: var(--gl-light-text); }
+html[data-theme="light"] .container :is(h1, h2, h3, h4, h5, h6) { color: #321b48; }
+html[data-theme="light"] .container :is(p, label, small, .field-help, .auth-subtitle) { color: var(--gl-light-muted); }
+html[data-theme="light"] a { color: #63358a; }
+html[data-theme="light"] a:hover { color: #3e205b; }
+
+/* Shared header and navigation from the current base.html */
+html[data-theme="light"] .premium-site-header {
+  background: linear-gradient(105deg, #fffdf8 0%, #f1e6fa 58%, #f8e9ed 100%) !important;
+  border-bottom: 1px solid #dfd2e7 !important;
+  box-shadow: 0 6px 24px rgba(57, 29, 73, 0.08);
+}
+html[data-theme="light"] :is(.top-nav-row, .nav-pill-row) {
+  background-color: transparent !important;
+}
+html[data-theme="light"] .top-brand-title span { color: #45205d !important; }
+html[data-theme="light"] .top-brand-title small { color: #776181 !important; }
+html[data-theme="light"] :is(.nav-pill-row a, .nav-action-btn) {
+  background: #ffffff !important;
+  color: #4b2860 !important;
+  border-color: #dbc9e8 !important;
+  box-shadow: 0 2px 7px rgba(61, 26, 71, 0.06);
+}
+html[data-theme="light"] :is(.nav-pill-row a, .nav-action-btn):hover {
+  background: #f1e6f8 !important;
+  color: #321743 !important;
+}
+html[data-theme="light"] .gold-action-btn { background: var(--gl-light-gold) !important; color: #24172b !important; border-color: #e6ad2c !important; }
+html[data-theme="light"] .gl-theme-toggle { background: #ffffff; color: #4b2860; border-color: #d9b656; }
+html[data-theme="light"] .gl-theme-toggle:hover { background: #f6edfc; }
+
+/* Main content cards and hero panels. Existing photographs remain unchanged. */
+html[data-theme="light"] :is(
+  .hero, .hero-section, .home-hero, .hero-panel, .hero-card,
+  .auth-card, .auth-right, .auth-form-box,
+  .dashboard-card, .stat-card, .product-card, .order-card,
+  .report-card, .feature-card, .safety-card, .bento-card,
+  .summary-card, .profile-card, .cart-card, .tracking-card,
+  .recommendation-card, .glass-card
+) {
+  background: var(--gl-light-surface) !important;
+  color: var(--gl-light-text) !important;
+  border-color: var(--gl-light-border) !important;
+  box-shadow: 0 9px 30px rgba(53, 24, 77, 0.07);
+}
+html[data-theme="light"] :is(.auth-left, .register-auth-left) {
+  background: linear-gradient(135deg, #efe5fa 0%, #fff5df 100%) !important;
+  color: var(--gl-light-text) !important;
+}
+html[data-theme="light"] :is(.auth-left, .register-auth-left) :is(h1, h2, p, span, strong) {
+  color: #38244d !important;
+}
+html[data-theme="light"] :is(.hero-pill, .feature-pill) {
+  background: #fff5d8 !important;
+  color: #75511a !important;
+  border-color: #e7bd56 !important;
+}
+
+/* Forms */
+html[data-theme="light"] :is(input, textarea, select) {
+  background-color: #fff !important;
+  color: #2b1d37 !important;
+  border-color: #cfc0dc !important;
+}
+html[data-theme="light"] :is(input, textarea)::placeholder { color: #857590; opacity: 1; }
+html[data-theme="light"] :is(input, textarea, select):focus {
+  outline-color: #9567be;
+  border-color: #9066b6 !important;
+}
+html[data-theme="light"] :is(.auth-submit-btn, .btn-primary, .gold-action-btn) {
+  background: #f8c53a !important;
+  color: #261b30 !important;
+  border-color: #eab527 !important;
+}
+
+/* Data tables, notices and dashboard panels */
+html[data-theme="light"] table { color: #332340; }
+html[data-theme="light"] :is(th, thead) { background-color: #eee5f6 !important; color: #38244b !important; }
+html[data-theme="light"] td { background-color: #fff !important; color: #342640 !important; border-color: #e4dbea !important; }
+html[data-theme="light"] :is(.alert, .notification-card, .order-timeline, .cart-summary, .info-card) {
+  background: #fff !important;
+  color: #322340 !important;
+  border-color: #dfd4e8 !important;
+}
+
+@media (max-width: 750px) {
+  .gl-theme-toggle { padding: 8px 10px; min-height: 39px; }
+  .gl-theme-toggle-text { font-size: 12px; }
+  .top-nav-actions { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-theme-toggle { transition: none; }
+}
+
+/* Match the floating AI assistant shell to the selected light palette. */
+html[data-theme="light"] .gl-ai-launcher {
+  background: linear-gradient(135deg, #ffffff, #f3e9fb);
+  color: #432154;
+  border-color: #c8a65e;
+}
+html[data-theme="light"] .gl-ai-panel {
+  background: #ffffff;
+  border-color: #d9c8e6;
+  box-shadow: 0 20px 55px rgba(57, 24, 72, 0.16);
+}
+html[data-theme="light"] .gl-ai-panel-header {
+  background: linear-gradient(135deg, #faf4ff, #f0e5f7);
+  border-bottom-color: #dac5e6;
+}
+html[data-theme="light"] .gl-ai-panel-title { color: #46235e; }
+html[data-theme="light"] .gl-ai-panel-subtitle { color: #655272; }
+html[data-theme="light"] .gl-ai-close {
+  color: #48265c;
+  background: rgba(70, 35, 94, 0.10);
+}
+html[data-theme="light"] .gl-ai-frame { background: #ffffff; }
+
+/* =====================================================
+   GASLINK AI — LIGHT MODE CONTRAST CORRECTION
+   Customer and Administrator Portals
+   ===================================================== */
+
+html[data-theme="light"] {
+    --gl-readable-text: #261633;
+    --gl-readable-muted: #64546f;
+    --gl-readable-heading: #45205d;
+    --gl-readable-border: #ded2e8;
+    --gl-readable-surface: #ffffff;
+    --gl-readable-green: #15803d;
+    --gl-readable-amber: #926000;
+    --gl-readable-red: #b91c1c;
+}
+
+/* =====================================================
+   1. REPORTS PANELS AND SUMMARY CARDS
+   ===================================================== */
+
+html[data-theme="light"] :is(
+    .reports-panel,
+    .reports-summary-card,
+    .reports-table-panel
+) {
+    color: var(--gl-readable-text) !important;
+    background: var(--gl-readable-surface) !important;
+    border-color: var(--gl-readable-border) !important;
+}
+
+html[data-theme="light"] .reports-summary-card span {
+    color: var(--gl-readable-heading) !important;
+}
+
+html[data-theme="light"] .reports-summary-card h2 {
+    color: var(--gl-readable-heading) !important;
+}
+
+html[data-theme="light"] .reports-summary-card p {
+    color: var(--gl-readable-muted) !important;
+}
+
+/* =====================================================
+   2. DETAILED ORDER REPORT TABLE
+   ===================================================== */
+
+html[data-theme="light"] .reports-table {
+    color: var(--gl-readable-text) !important;
+}
+
+html[data-theme="light"] .reports-table-head,
+html[data-theme="light"] .reports-table-head > span {
+    color: var(--gl-readable-heading) !important;
+    font-weight: 700;
+}
+
+html[data-theme="light"] .reports-table-row {
+    background: #ffffff !important;
+    color: var(--gl-readable-text) !important;
+    border-color: var(--gl-readable-border) !important;
+}
+
+html[data-theme="light"] .reports-table-row > span {
+    color: var(--gl-readable-text) !important;
+}
+
+html[data-theme="light"] .reports-table-row:hover {
+    background: #f7f0fc !important;
+}
+
+/* Payment status */
+
+html[data-theme="light"] .report-paid-label {
+    color: var(--gl-readable-green) !important;
+}
+
+html[data-theme="light"] .report-pending-label {
+    color: var(--gl-readable-amber) !important;
+}
+
+/* Update button */
+
+html[data-theme="light"] .report-update-btn {
+    background: #f6c64b !important;
+    color: #21142f !important;
+}
+
+html[data-theme="light"] .report-update-btn:hover {
+    background: #eab738 !important;
+}
+
+/* =====================================================
+   3. REPORT SEARCH AND FILTERS
+   ===================================================== */
+
+html[data-theme="light"] .report-filter-field label {
+    color: var(--gl-readable-heading) !important;
+}
+
+html[data-theme="light"] .report-filter-field input,
+html[data-theme="light"] .report-filter-field select {
+    background: #ffffff !important;
+    color: var(--gl-readable-text) !important;
+    border-color: var(--gl-readable-border) !important;
+    color-scheme: light;
+}
+
+html[data-theme="light"] .report-result-count {
+    color: var(--gl-readable-muted) !important;
+    opacity: 1;
+}
+
+html[data-theme="light"] .report-status-list span {
+    color: var(--gl-readable-muted) !important;
+}
+
+html[data-theme="light"] .report-status-list strong {
+    color: var(--gl-readable-heading) !important;
+}
+
+/* =====================================================
+   4. OUTLINE BUTTONS
+   ===================================================== */
+
+html[data-theme="light"] .outline-btn {
+    color: #58376e !important;
+    background: #ffffff !important;
+    border-color: #b99bcc !important;
+}
+
+html[data-theme="light"] .outline-btn:hover {
+    color: #321b48 !important;
+    background: #eee5f6 !important;
+}
+
+/* =====================================================
+   5. ADMIN ORDER STATUS PAGE
+   ===================================================== */
+
+html[data-theme="light"] :is(
+    .update-status-card,
+    .update-form-card,
+    .status-address-box,
+    .status-products-box,
+    .status-product-row
+) {
+    color: var(--gl-readable-text) !important;
+    background: #ffffff !important;
+    border-color: var(--gl-readable-border) !important;
+}
+
+html[data-theme="light"] :is(
+    .status-info-grid,
+    .status-address-box,
+    .status-products-box,
+    .status-product-row
+) :is(span, p, label) {
+    color: var(--gl-readable-muted) !important;
+}
+
+html[data-theme="light"] :is(
+    .status-info-grid,
+    .status-address-box,
+    .status-products-box,
+    .status-product-row
+) strong {
+    color: var(--gl-readable-text) !important;
+}
+
+/* =====================================================
+   6. SHARED CUSTOMER AND ADMIN COMPONENTS
+   ===================================================== */
+
+html[data-theme="light"] :is(
+    .info-card,
+    .notification-card,
+    .order-timeline,
+    .cart-summary,
+    .dash-empty-box
+) {
+    background: #ffffff !important;
+    color: var(--gl-readable-text) !important;
+    border-color: var(--gl-readable-border) !important;
+}
+
+html[data-theme="light"] :is(
+    .info-card,
+    .notification-card,
+    .order-timeline,
+    .cart-summary,
+    .dash-empty-box
+) :is(h1, h2, h3, h4) {
+    color: var(--gl-readable-heading) !important;
+}
+
+html[data-theme="light"] :is(
+    .info-card,
+    .notification-card,
+    .order-timeline,
+    .cart-summary,
+    .dash-empty-box
+) :is(p, small, label) {
+    color: var(--gl-readable-muted) !important;
+}
+
+/* =====================================================
+   7. FORM READABILITY
+   ===================================================== */
+
+html[data-theme="light"] :is(input, textarea, select) {
+    color-scheme: light;
+}
+
+html[data-theme="light"] select option {
+    background: #ffffff;
+    color: var(--gl-readable-text);
+}
+
+/* Preserve the dedicated navy administrator login */
+
+html[data-theme="light"] .admin-auth-left h1,
+html[data-theme="light"] .admin-login-form h2 {
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] .admin-auth-left p,
+html[data-theme="light"] .admin-login-form label {
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .admin-login-form input {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border-color: #475569 !important;
+}
+
+html[data-theme="light"] .admin-login-form input::placeholder {
+    color: #94a3b8 !important;
+}
+
+/* =====================================================
+   LIGHT MODE — HERO, HOMEPAGE AND CARD CONTRAST
+   ===================================================== */
+
+/* 1. Reports and order update banners */
+
+html[data-theme="light"] :is(
+    .reports-hero,
+    .update-status-hero
+) {
+    background: linear-gradient(
+        135deg,
+        #f3e9fc 0%,
+        #fff8e8 100%
+    ) !important;
+
+    color: #281d37 !important;
+    border: 1px solid #ded4e8 !important;
+    box-shadow: 0 10px 30px rgba(53, 24, 77, 0.08) !important;
+}
+
+html[data-theme="light"] :is(
+    .reports-hero,
+    .update-status-hero
+) :is(h1, h2, h3) {
+    color: #321b48 !important;
+}
+
+html[data-theme="light"] :is(
+    .reports-hero,
+    .update-status-hero
+) p {
+    color: #64546f !important;
+}
+
+
+/* 2. Homepage and safety section headings */
+
+html[data-theme="light"] :is(
+    .section-heading,
+    .section-header,
+    .section-title,
+    .safety-heading,
+    .safety-header,
+    .feature-heading,
+    .features-heading
+) :is(h1, h2, h3) {
+    color: #321b48 !important;
+}
+
+html[data-theme="light"] :is(
+    .section-heading,
+    .section-header,
+    .safety-heading,
+    .safety-header,
+    .feature-heading,
+    .features-heading
+) p {
+    color: #64546f !important;
+}
+
+html[data-theme="light"] :is(
+    h1.section-title,
+    h2.section-title,
+    h3.section-title
+) {
+    color: #321b48 !important;
+}
+
+
+/* 3. Light-background cards */
+
+html[data-theme="light"] :is(
+    .feature-card,
+    .safety-card,
+    .dashboard-card,
+    .stat-card,
+    .product-card,
+    .order-card,
+    .report-card,
+    .summary-card,
+    .profile-card,
+    .cart-card,
+    .tracking-card,
+    .recommendation-card,
+    .reports-summary-card,
+    .reports-panel
+) {
+    background-color: #ffffff !important;
+    color: #281d37 !important;
+    border-color: #ded4e8 !important;
+    box-shadow: 0 8px 24px rgba(53, 24, 77, 0.08) !important;
+}
+
+
+/* 4. Card headings */
+
+html[data-theme="light"] :is(
+    .feature-card,
+    .safety-card,
+    .dashboard-card,
+    .stat-card,
+    .product-card,
+    .order-card,
+    .report-card,
+    .summary-card,
+    .profile-card,
+    .cart-card,
+    .tracking-card,
+    .recommendation-card
+) :is(h1, h2, h3, h4, h5, h6) {
+    color: #321b48 !important;
+}
+
+
+/* 5. Card descriptions */
+
+html[data-theme="light"] :is(
+    .feature-card,
+    .safety-card,
+    .dashboard-card,
+    .stat-card,
+    .product-card,
+    .order-card,
+    .report-card,
+    .summary-card,
+    .profile-card,
+    .cart-card,
+    .tracking-card,
+    .recommendation-card
+) :is(p, small, li, label) {
+    color: #64546f !important;
+}
+
+
+/* 6. Form placeholders */
+
+html[data-theme="light"] :is(
+    input,
+    textarea
+)::placeholder {
+    color: #71617f;
+    opacity: 1;
+}
+
+
+/* 7. Preserve dark administrator login */
+
+html[data-theme="light"] .admin-auth-left h1,
+html[data-theme="light"] .admin-login-form h2 {
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] .admin-auth-left p,
+html[data-theme="light"] .admin-login-form label {
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .admin-subtitle,
+html[data-theme="light"] .admin-security-note {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .admin-login-form input {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    color-scheme: dark;
+}
+
+html[data-theme="light"] .admin-footer a {
+    color: #f6c64b !important;
+}
+

@@ -1,0 +1,452 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .refill-page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 40px 24px 80px;
+        color: #f8f2fc;
+    }
+
+    .refill-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 24px;
+        margin-bottom: 30px;
+    }
+
+    .refill-hero h1 {
+        font-size: clamp(30px, 4vw, 44px);
+        font-weight: 800;
+        margin: 16px 0 12px;
+        color: #ffffff;
+    }
+
+    .refill-hero p {
+        color: #d6c6df;
+        font-size: 16px;
+        line-height: 1.7;
+        max-width: 720px;
+    }
+
+    .refill-page .refill-pill {
+        display: inline-block;
+        padding: 9px 16px;
+        border: 1px solid #b78c47;
+        border-radius: 30px;
+        background: rgba(244, 190, 63, 0.08);
+        color: #ffca48;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .refill-page .refill-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px 22px;
+        border-radius: 14px;
+        font-weight: 750;
+        text-decoration: none;
+        transition: transform 0.2s, background 0.2s;
+    }
+
+    .refill-page .refill-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .refill-page .refill-btn-outline {
+        color: #ffcb4e;
+        background: transparent;
+        border: 2px solid #ffcb4e;
+    }
+
+    .refill-page .refill-btn-gold {
+        background: #f6c343;
+        color: #24122e;
+        border: 2px solid #f6c343;
+    }
+
+    .refill-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: stretch;
+    }
+
+    .refill-main-card,
+    .refill-detail-card,
+    .refill-empty-card {
+        border-radius: 28px;
+        border: 1px solid rgba(246, 195, 67, 0.2);
+        padding: 35px;
+        min-width: 0;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.15);
+    }
+
+    .refill-main-card {
+        background: linear-gradient(
+            135deg,
+            #24112f 0%,
+            #43205b 54%,
+            #782c4d 100%
+        );
+    }
+
+    .refill-detail-card {
+        background: linear-gradient(
+            145deg,
+            #30203e,
+            #23152d
+        );
+    }
+
+    .refill-main-card h2 {
+        font-size: clamp(34px, 4vw, 52px);
+        color: #ffcd57;
+        margin: 28px 0 12px;
+        font-weight: 800;
+        line-height: 1.15;
+    }
+
+    .refill-main-card .refill-status {
+        font-size: 18px;
+        font-weight: 650;
+        color: #ffffff;
+        margin: 0 0 30px;
+    }
+
+    .refill-days-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 24px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .refill-days-box strong {
+        font-size: 28px;
+        color: #ffcf59;
+    }
+
+    .refill-days-box span {
+        color: #e9ddec;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .refill-disclaimer {
+        color: #dacadd;
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 20px 0 0;
+    }
+
+    .refill-detail-card h2 {
+        margin: 0 0 24px;
+        font-size: 25px;
+        color: #ffffff;
+    }
+
+    .refill-info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .refill-info-list .refill-info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        padding: 18px;
+        border-radius: 15px;
+    }
+
+    .refill-info-item span {
+        color: #d8c6df;
+        font-size: 14px;
+    }
+
+    .refill-info-item strong {
+        color: #ffd066;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .refill-note-box {
+        margin: 24px 0;
+        padding: 22px;
+        border-radius: 17px;
+        background: rgba(245, 190, 64, 0.07);
+        border: 1px solid rgba(245, 190, 64, 0.22);
+    }
+
+    .refill-note-box strong {
+        display: block;
+        color: #ffcf59;
+        font-size: 17px;
+        margin-bottom: 12px;
+    }
+
+    .refill-note-box p {
+        color: #e1d4e5;
+        font-size: 14px;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    .refill-empty-card {
+        background: linear-gradient(135deg, #30203e, #4b254a);
+        text-align: center;
+        padding: 55px 30px;
+    }
+
+    .refill-empty-card h2 {
+        color: #ffce56;
+        font-size: 28px;
+    }
+
+    .refill-empty-card p {
+        color: #dfd0e3;
+        line-height: 1.8;
+        max-width: 560px;
+        margin: 16px auto 28px;
+    }
+
+    @media (max-width: 850px) {
+        .refill-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .refill-main-card,
+        .refill-detail-card {
+            padding: 25px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .refill-page {
+            padding: 25px 15px 55px;
+        }
+
+        .refill-hero {
+            align-items: flex-start;
+        }
+
+        .refill-main-card h2 {
+            font-size: 34px;
+        }
+    }
+</style>
+
+<section class="refill-page">
+
+    <!-- PAGE HEADER -->
+    <div class="refill-hero">
+
+        <div>
+            <span class="refill-pill">
+                AI Refill Recommendation
+            </span>
+
+            <h1>Smart Refill Prediction</h1>
+
+            <p>
+                GasLink AI analyses your LPG delivery history
+                to estimate when you may need your next refill.
+            </p>
+        </div>
+
+        <a href="{% url 'customer_dashboard' %}"
+           class="refill-btn refill-btn-outline">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    {% if recommendation %}
+
+        <div class="refill-layout">
+
+            <!-- MAIN PREDICTION CARD -->
+            <div class="refill-main-card">
+
+                <span class="refill-pill">
+                    Predicted Refill Date
+                </span>
+
+                <h2>
+                    {{ recommendation.predicted_date|date:"M d, Y" }}
+                </h2>
+
+                <p class="refill-status">
+                    {{ refill_status }}
+                </p>
+
+                <div class="refill-days-box">
+
+                    {% if days_remaining < 0 %}
+
+                        <strong>Past Estimated Date</strong>
+
+                        <span>
+                            Your estimated refill date has passed.
+                            Check your LPG supply and consider
+                            placing a new order.
+                        </span>
+
+                    {% elif days_remaining == 0 %}
+
+                        <strong>Estimated Date: Today</strong>
+
+                        <span>
+                            Today is your estimated refill date.
+                            Check your LPG supply before reordering.
+                        </span>
+
+                    {% else %}
+
+                        <strong>
+                            {{ days_remaining }} Days
+                        </strong>
+
+                        <span>
+                            Until your estimated next refill date.
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <p class="refill-disclaimer">
+                    This prediction is based on your previous LPG
+                    deliveries. It does not measure how much gas
+                    remains in your cylinder.
+                </p>
+
+            </div>
+
+            <!-- PREDICTION DETAILS -->
+            <div class="refill-detail-card">
+
+                <h2>Prediction Details</h2>
+
+                <div class="refill-info-list">
+
+                    <div class="refill-info-item">
+                        <span>
+                            Typical Interval Between Deliveries
+                        </span>
+
+                        <strong>
+                            {{ recommendation.average_interval_days }}
+                            days
+                        </strong>
+                    </div>
+
+                    <div class="refill-info-item">
+                        <span>Recommendation Status</span>
+
+                        <strong>
+                            {{ recommendation.get_recommendation_status_display }}
+                        </strong>
+                    </div>
+
+                    <div class="refill-info-item">
+                        <span>Last Calculated</span>
+
+                        <strong>
+                            {% if recommendation.last_calculated_at %}
+                                {{ recommendation.last_calculated_at|date:"M d, Y, h:i A" }}
+                            {% else %}
+                                Not recorded yet
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <!-- PREDICTION EXPLANATION -->
+                <div class="refill-note-box">
+
+                    <strong>
+                        How does GasLink AI calculate this?
+                    </strong>
+
+                    <p>
+                        GasLink AI reviews your previous delivered
+                        LPG orders and calculates the time between
+                        distinct delivery dates.
+                    </p>
+
+                    <p style="margin-top: 12px;">
+                        It uses the median historical interval
+                        to estimate your next refill date.
+                        Predictions require at least two distinct
+                        dated delivery events.
+                    </p>
+
+                    <p style="margin-top: 12px;">
+                        Estimates are less reliable when only a
+                        small number of deliveries are available.
+                        Actual LPG usage may vary.
+                    </p>
+
+                </div>
+
+                <a href="{% url 'product_list' %}"
+                   class="refill-btn refill-btn-gold">
+                    Order LPG Now
+                </a>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <!-- INSUFFICIENT HISTORY -->
+        <div class="refill-empty-card">
+
+            <span class="refill-pill">
+                Learning Your Delivery Pattern
+            </span>
+
+            <h2>
+                Not Enough Delivery History Yet
+            </h2>
+
+            <p>
+                GasLink AI needs at least two distinct dated
+                delivered-order events to calculate a
+                history-based refill estimate.
+                As you complete more LPG deliveries,
+                your prediction will become available.
+            </p>
+
+            <a href="{% url 'product_list' %}"
+               class="refill-btn refill-btn-gold">
+                Order LPG Now
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

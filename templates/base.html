@@ -1,0 +1,988 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#21142f">
+
+    <title>GasLink AI | AI LPG Ordering System</title>
+
+    <!-- MAIN STYLESHEETS -->
+
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'css/mobile.css' %}?v=2">
+
+    <!-- CHART JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- WEBSITE ICON -->
+
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{% static 'images/brand-icon.svg' %}">
+
+    <script>
+        if (window.self !== window.top) {
+            document.documentElement.classList.add(
+                "gl-ai-embedded"
+            );
+        }
+    </script>
+
+    <style>
+
+        /* =========================================
+           GASLINK AI FLOATING CHATBOT
+           ========================================= */
+
+        .gl-ai-widget {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 9999;
+            font-family: inherit;
+        }
+
+        .gl-ai-launcher {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 21px;
+            border: 1px solid rgba(245,194,92,.65);
+            border-radius: 999px;
+            background: linear-gradient(
+                135deg,
+                #321c45,
+                #5b2c67
+            );
+            color: #f7d48e;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 32px rgba(0,0,0,.35);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .gl-ai-launcher:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 38px rgba(0,0,0,.45);
+        }
+
+        .gl-ai-launcher-icon {
+            font-size: 21px;
+        }
+
+        .gl-ai-panel {
+            position: fixed;
+            right: 22px;
+            bottom: 90px;
+            width: 390px;
+            max-width: calc(100vw - 32px);
+            height: 560px;
+            max-height: calc(100dvh - 115px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(243,196,111,.4);
+            border-radius: 20px;
+            background: #1b1227;
+            box-shadow: 0 20px 70px rgba(0,0,0,.45);
+        }
+
+        .gl-ai-panel[hidden] {
+            display: none !important;
+        }
+
+        .gl-ai-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px 17px;
+            background: linear-gradient(
+                135deg,
+                #321b47,
+                #4e245c
+            );
+            border-bottom:
+                1px solid rgba(243,196,111,.25);
+        }
+
+        .gl-ai-panel-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .gl-ai-panel-logo {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .gl-ai-panel-title {
+            color: #f4d29b;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .gl-ai-panel-subtitle {
+            color: #d8c5df;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .gl-ai-close {
+            border: none;
+            background: rgba(255,255,255,.1);
+            color: #ffffff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .gl-ai-close:hover {
+            background: rgba(255,255,255,.2);
+        }
+
+        .gl-ai-frame {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            border: none;
+            background: #1b1227;
+        }
+
+
+        /* =========================================
+           EMBEDDED CHATBOT LAYOUT
+           ========================================= */
+
+        html.gl-ai-embedded .premium-site-header,
+        html.gl-ai-embedded .gl-ai-widget {
+            display: none !important;
+        }
+
+        html.gl-ai-embedded body {
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+        }
+
+        html.gl-ai-embedded .container {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 12px !important;
+            box-sizing: border-box !important;
+        }
+
+
+        /* =========================================
+           MOBILE NAVIGATION
+           ========================================= */
+
+        .gl-mobile-toggle {
+            display: none;
+        }
+
+        @media (max-width: 950px) {
+
+            .premium-site-header {
+                position: sticky;
+                top: 0;
+                width: 100%;
+                z-index: 999;
+            }
+
+            .top-nav-row {
+                display: grid !important;
+                grid-template-columns:
+                    48px minmax(0,1fr) 44px !important;
+                gap: 12px;
+                min-height: 72px;
+                padding: 12px 16px !important;
+            }
+
+            .organised-logo {
+                width: 48px !important;
+                height: 48px !important;
+                border-radius: 14px !important;
+            }
+
+            .top-brand-title {
+                min-width: 0;
+            }
+
+            .top-brand-title span {
+                font-size: 21px !important;
+            }
+
+            .top-brand-title small {
+                font-size: 9px !important;
+                letter-spacing: .5px;
+            }
+
+            .gl-mobile-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+                border:
+                    1px solid rgba(245,197,66,.4);
+                background:
+                    rgba(255,255,255,.08);
+                color: #f5c542;
+                cursor: pointer;
+                font-size: 25px;
+                padding: 0;
+            }
+
+            .gl-mobile-toggle:focus-visible {
+                outline: 2px solid #f5c542;
+                outline-offset: 3px;
+            }
+
+            .top-nav-actions,
+            .nav-pill-row {
+                display: none !important;
+            }
+
+            .premium-site-header.gl-menu-open
+            .top-nav-actions,
+
+            .premium-site-header.gl-menu-open
+            .nav-pill-row {
+                display: grid !important;
+                grid-template-columns:
+                    repeat(2,minmax(0,1fr));
+                gap: 10px;
+            }
+
+            .premium-site-header.gl-menu-open {
+                max-height: 85dvh;
+                overflow-y: auto;
+            }
+
+            .top-nav-actions {
+                grid-column: 1 / -1;
+                padding-top: 10px;
+            }
+
+            .nav-pill-row {
+                padding: 10px 16px 18px !important;
+            }
+
+            .nav-action-btn,
+            .nav-pill-row a {
+                width: 100% !important;
+                min-width: 0;
+                min-height: 44px;
+                padding: 10px !important;
+                text-align: center;
+                font-size: 13px;
+                white-space: normal;
+            }
+
+            .logout-form,
+            .logout-form button {
+                width: 100%;
+            }
+        }
+
+
+        /* =========================================
+           MOBILE CHATBOT
+           ========================================= */
+
+        @media (max-width: 480px) {
+
+            .gl-ai-widget {
+                right: 12px;
+                bottom: calc(
+                    12px + env(safe-area-inset-bottom)
+                );
+            }
+
+            .gl-ai-launcher {
+                padding: 13px 17px;
+            }
+
+            .gl-ai-panel {
+                right: 10px;
+                bottom: calc(
+                    90px + env(safe-area-inset-bottom)
+                );
+                width: calc(100vw - 20px);
+                max-width: calc(100vw - 20px);
+                height: calc(100dvh - 125px);
+                max-height: 580px;
+                border-radius: 16px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================
+     GASLINK AI WEBSITE HEADER
+     ========================================= -->
+
+<header class="premium-site-header"
+        id="glSiteHeader">
+
+    <div class="top-nav-row">
+
+
+        <!-- WEBSITE LOGO -->
+
+        <a class="cat-logo-brand organised-logo"
+           href="{% url 'home' %}"
+           aria-label="GasLink AI Home">
+
+            <img src="{% static 'images/brand-icon.svg' %}"
+                 alt="GasLink AI Logo">
+
+        </a>
+
+
+        <!-- WEBSITE BRAND -->
+
+        <div class="top-brand-title">
+
+            <span>GasLink AI</span>
+
+            <small>
+                AI LPG ORDERING SYSTEM
+            </small>
+
+        </div>
+
+
+        <!-- MOBILE HAMBURGER MENU -->
+
+        <button type="button"
+                class="gl-mobile-toggle"
+                id="glMobileToggle"
+                aria-label="Open navigation menu"
+                aria-controls="glMobileActions glMobileNavigation"
+                aria-expanded="false">
+
+            ☰
+
+        </button>
+
+
+        <!-- AUTHENTICATION AND ACCOUNT ACTIONS -->
+
+        <div class="top-nav-actions"
+             id="glMobileActions">
+
+            {% if user.is_authenticated %}
+
+
+                {% if user.is_staff %}
+
+
+                    <!-- ADMIN ACTIONS -->
+
+                    <a href="{% url 'admin_dashboard' %}"
+                       class="nav-action-btn">
+
+                        Dashboard
+
+                    </a>
+
+
+                    <a href="{% url 'report_dashboard' %}"
+                       class="nav-action-btn">
+
+                        Reports
+
+                    </a>
+
+
+                {% else %}
+
+
+                    <!-- CUSTOMER ACTIONS -->
+
+                    <a href="{% url 'view_cart' %}"
+                       class="nav-action-btn cart-action-btn">
+
+                        🛒 Cart
+
+                    </a>
+
+
+                    <a href="{% url 'customer_profile' %}"
+                       class="nav-action-btn">
+
+                        Profile
+
+                    </a>
+
+
+                    <a href="{% url 'notification_history' %}"
+                       class="nav-action-btn">
+
+                        Notifications
+
+                    </a>
+
+
+                    <a href="{% url 'customer_dashboard' %}"
+                       class="nav-action-btn">
+
+                        Dashboard
+
+                    </a>
+
+
+                {% endif %}
+
+
+                <!-- SECURE LOGOUT -->
+
+                <form method="post"
+                      action="{% url 'logout' %}"
+                      class="logout-form">
+
+                    {% csrf_token %}
+
+                    <button class="nav-action-btn logout-action-btn"
+                            type="submit">
+
+                        Logout
+
+                    </button>
+
+                </form>
+
+
+            {% else %}
+
+
+                <!-- VISITOR ACTIONS -->
+
+                <a href="{% url 'login' %}"
+                   class="nav-action-btn">
+
+                    Customer Login
+
+                </a>
+
+
+                <a href="{% url 'admin_login' %}"
+                   class="nav-action-btn gold-action-btn">
+
+                    Admin Login
+
+                </a>
+
+
+                <a href="{% url 'register' %}"
+                   class="nav-action-btn dark-action-btn">
+
+                    Create Account
+
+                </a>
+
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         MAIN NAVIGATION
+         ===================================== -->
+
+    <nav class="nav-pill-row"
+         id="glMobileNavigation"
+         aria-label="Main navigation">
+
+
+        <a href="{% url 'home' %}">
+
+            Home
+
+        </a>
+
+
+        <a href="{% url 'product_list' %}">
+
+            Products
+
+        </a>
+
+
+        <a href="{% url 'home' %}#safety">
+
+            Safety Tips
+
+        </a>
+
+
+        {% if user.is_authenticated %}
+
+
+            {% if user.is_staff %}
+
+
+                <a href="{% url 'admin_dashboard' %}">
+
+                    Admin Dashboard
+
+                </a>
+
+
+                <a href="{% url 'report_dashboard' %}">
+
+                    Reports
+
+                </a>
+
+
+            {% else %}
+
+
+                <a href="{% url 'customer_profile' %}">
+
+                    Profile
+
+                </a>
+
+
+                <a href="{% url 'notification_history' %}">
+
+                    Notifications
+
+                </a>
+
+
+                <a href="{% url 'refill_recommendation' %}">
+
+                    AI Refill
+
+                </a>
+
+
+                <a href="{% url 'order_tracking' %}">
+
+                    Track Order
+
+                </a>
+
+
+                <a href="{% url 'order_history' %}">
+
+                    Order History
+
+                </a>
+
+
+            {% endif %}
+
+
+        {% endif %}
+
+
+    </nav>
+
+
+</header>
+
+
+<!-- =========================================
+     MAIN WEBSITE CONTENT
+     ========================================= -->
+
+<div class="container">
+
+    {% block content %}
+
+    {% endblock %}
+
+</div>
+
+
+<!-- =========================================
+     FLOATING AI CHATBOT
+     CUSTOMER ACCESS ONLY
+     ========================================= -->
+
+{% if user.is_authenticated and not user.is_staff %}
+
+
+<div class="gl-ai-widget">
+
+
+    <!-- AI ROBOT LAUNCHER -->
+
+    <button type="button"
+            class="gl-ai-launcher gl-ai-robot-launcher"
+            id="glAiLauncher"
+            aria-label="Open GasLink AI Assistant"
+            aria-controls="glAiPanel"
+            aria-expanded="false">
+
+        <img src="{% static 'images/ai-agent-robot.webp' %}"
+             class="gl-ai-robot-icon"
+             alt="">
+
+    </button>
+
+
+    <!-- AI CONVERSATION PANEL -->
+
+    <section class="gl-ai-panel"
+             id="glAiPanel"
+             role="dialog"
+             aria-label="GasLink AI Assistant"
+             hidden>
+
+
+        <div class="gl-ai-panel-header">
+
+
+            <div class="gl-ai-panel-brand">
+
+
+                <img class="gl-ai-panel-logo"
+                     src="{% static 'images/brand-icon.svg' %}"
+                     alt="">
+
+
+                <div>
+
+                    <div class="gl-ai-panel-title">
+
+                        GasLink Assistant
+
+                    </div>
+
+
+                    <div class="gl-ai-panel-subtitle">
+
+                        Your LPG refill assistant
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <button type="button"
+                    class="gl-ai-close"
+                    id="glAiClose"
+                    aria-label="Close AI chat">
+
+                &times;
+
+            </button>
+
+
+        </div>
+
+
+        <iframe class="gl-ai-frame"
+                id="glAiFrame"
+                title="GasLink AI Chat Conversation"
+                data-chat-url="{% url 'ai_assistant' %}">
+
+        </iframe>
+
+
+    </section>
+
+
+</div>
+
+
+<!-- =========================================
+     AI CHATBOT FUNCTIONALITY
+     ========================================= -->
+
+<script>
+
+    (function () {
+
+        const launcher =
+            document.getElementById("glAiLauncher");
+
+        const panel =
+            document.getElementById("glAiPanel");
+
+        const closeButton =
+            document.getElementById("glAiClose");
+
+        const frame =
+            document.getElementById("glAiFrame");
+
+
+        if (!launcher || !panel || !closeButton || !frame) {
+            return;
+        }
+
+
+        function openChat() {
+
+            panel.hidden = false;
+
+            launcher.setAttribute(
+                "aria-expanded", "true"
+            );
+
+            launcher.setAttribute(
+                "aria-label", "Close GasLink AI Assistant"
+            );
+
+
+            if (!frame.getAttribute("src")) {
+
+                frame.setAttribute(
+                    "src",
+                    frame.getAttribute("data-chat-url")
+                );
+
+            }
+
+            closeButton.focus();
+
+        }
+
+
+        function closeChat() {
+
+            panel.hidden = true;
+
+            launcher.setAttribute(
+                "aria-expanded", "false"
+            );
+
+            launcher.setAttribute(
+                "aria-label", "Open GasLink AI Assistant"
+            );
+
+            launcher.focus();
+
+        }
+
+
+        launcher.addEventListener(
+            "click",
+            function () {
+
+                if (panel.hidden) {
+
+                    openChat();
+
+                } else {
+
+                    closeChat();
+
+                }
+
+            }
+        );
+
+
+        closeButton.addEventListener(
+            "click",
+            closeChat
+        );
+
+
+        document.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Escape"
+                    && !panel.hidden
+                ) {
+
+                    closeChat();
+
+                }
+
+            }
+        );
+
+    })();
+
+</script>
+
+
+{% endif %}
+
+
+<!-- =========================================
+     MOBILE HAMBURGER MENU FUNCTIONALITY
+     ========================================= -->
+
+<script>
+
+    (function () {
+
+        const header =
+            document.getElementById("glSiteHeader");
+
+        const toggle =
+            document.getElementById("glMobileToggle");
+
+
+        if (!header || !toggle) {
+            return;
+        }
+
+
+        function setMenu(opened) {
+
+            header.classList.toggle(
+                "gl-menu-open",
+                opened
+            );
+
+            toggle.textContent =
+                opened ? "✕" : "☰";
+
+            toggle.setAttribute(
+                "aria-expanded",
+                String(opened)
+            );
+
+            toggle.setAttribute(
+                "aria-label",
+                opened
+                    ? "Close navigation menu"
+                    : "Open navigation menu"
+            );
+
+        }
+
+
+        toggle.addEventListener(
+            "click",
+            function () {
+
+                setMenu(
+                    !header.classList.contains(
+                        "gl-menu-open"
+                    )
+                );
+
+            }
+        );
+
+
+        header.querySelectorAll("a").forEach(
+            function (link) {
+
+                link.addEventListener(
+                    "click",
+                    function () {
+                        setMenu(false);
+                    }
+                );
+
+            }
+        );
+
+
+        document.addEventListener(
+            "click",
+            function (event) {
+
+                if (
+                    header.classList.contains("gl-menu-open")
+                    && !header.contains(event.target)
+                ) {
+
+                    setMenu(false);
+
+                }
+
+            }
+        );
+
+
+        document.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Escape"
+                    && header.classList.contains("gl-menu-open")
+                ) {
+
+                    setMenu(false);
+
+                    toggle.focus();
+
+                }
+
+            }
+        );
+
+
+        window.addEventListener(
+            "resize",
+            function () {
+
+                if (window.innerWidth > 950) {
+
+                    setMenu(false);
+
+                }
+
+            }
+        );
+
+
+        window.addEventListener(
+            "pageshow",
+            function () {
+
+                setMenu(false);
+
+            }
+        );
+
+    })();
+
+</script>
+
+
+</body>
+
+</html>
